@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supernova</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0b26;--deep:#12071b;--panel:#2a1438;--panel2:#371b48;--line:#4d2c63;--ink:#fff4ec;--dim:#c9b3d6;--gold:#ffcf4a;--hot:#ff5c8a;--blue:#8fd3ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;position:relative}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(1.2px 1.2px at 20px 30px,#fff9 50%,transparent 51%) 0 0/170px 190px,radial-gradient(1px 1px at 120px 80px,#fff7 50%,transparent 51%) 0 0/230px 210px,radial-gradient(1.6px 1.6px at 60px 140px,#ffd9b880 50%,transparent 51%) 0 0/310px 290px,radial-gradient(60vw 45vh at 85% 8%,#ff5c8a1c,transparent 70%),radial-gradient(70vw 50vh at 5% 90%,#7cc8ff14,transparent 70%),radial-gradient(50vw 40vh at 50% 50%,#9b7bff10,transparent 70%),var(--bg)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:max(16px,4vw)}
+h1,h2,h3{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600}
+@keyframes pulse{to{transform:scale(1.12)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<meta name="description" content="A daily thinking game. Get from a start to a finish, like an ant to a blue whale, naming things that are each bigger, heavier, faster or older than the last, 30 seconds per answer.">
+<meta property="og:title" content="Supernova">
+<meta property="og:description" content="A daily thinking game. Get from a start to a finish, like an ant to a blue whale, naming things that are each bigger, heavier, faster or older than the last, 30 seconds per answer.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../analytics.js"></script>
+</head>
+<body>
+
+<style>
+.shoot{position:fixed;top:12vh;left:-20vw;width:16vw;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff);opacity:0;transform:rotate(-18deg);pointer-events:none;z-index:-1;animation:shoot 11s linear infinite}
+.shoot.b{top:52vh;animation-delay:5.5s;animation-duration:13s}
+@keyframes shoot{0%{opacity:0;transform:translateX(0) rotate(-18deg)}2%{opacity:1}9%{opacity:0;transform:translateX(130vw) rotate(-18deg)}100%{opacity:0;transform:translateX(130vw) rotate(-18deg)}}
+header{padding-block:20px 10px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:60px;height:60px;flex:none;overflow:visible}
+.logo .rays{transform-origin:30px 30px;animation:spin 16s linear infinite}
+.logo .body{transform-origin:30px 30px;animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.07)}}
+h1{font-size:clamp(34px,5.4vw,50px);line-height:1.02;margin:0;font-weight:700;letter-spacing:-.01em;background:linear-gradient(90deg,#ffcf4a,#fff4ec 45%,#9fd8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{margin:2px 0 0;color:var(--dim)}
+.right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--deep);color:var(--dim);font-size:15px;font-weight:700}
+.pill strong{color:var(--gold);font-family:Fredoka,sans-serif;font-size:20px}
+.pill:empty{display:none}
+#snd{width:44px;height:44px;border-radius:50%;border:0;background:var(--deep);cursor:pointer;display:grid;place-items:center}
+#snd svg{width:22px;height:22px}
+#snd .x{display:none}#snd[aria-pressed=false] .x{display:inline}#snd[aria-pressed=false] .w{display:none}
+.tabs{display:flex;background:var(--deep);border-radius:999px;padding:4px}
+.tabs button{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:none;cursor:pointer;color:var(--dim);font-weight:800}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tabs button:disabled{cursor:default;opacity:.55}
+</style>
+<i class="shoot" aria-hidden="true"></i><i class="shoot b" aria-hidden="true"></i>
+<style>.crumb{display:block;padding-top:14px;font-weight:800;font-size:15px}.crumb a{color:var(--dim);text-decoration:none}.crumb a:hover{color:var(--ink)}.fine a{color:inherit}</style>
+<header>
+  <nav class="wrap crumb"><a href="../">← All games</a></nav>
+  <div class="wrap top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 60 60" aria-hidden="true">
+        <defs><radialGradient id="lg" cx=".38" cy=".36" r=".7"><stop offset="0" stop-color="#fffaf0"/><stop offset=".45" stop-color="#ffcf4a"/><stop offset="1" stop-color="#ff7a4a"/></radialGradient></defs>
+        <g class="rays" stroke="#ffcf4a" stroke-width="3" stroke-linecap="round" opacity=".75">
+          <path d="M50 30h7M30 50v7M10 30H3M30 10V3"/>
+          <path d="M44.1 44.1l3.5 3.5M15.9 44.1l-3.5 3.5M15.9 15.9l-3.5-3.5M44.1 15.9l3.5-3.5" stroke="#ff5c8a"/>
+        </g>
+        <g class="body">
+          <circle cx="30" cy="30" r="17" fill="url(#lg)"/>
+          <circle cx="21.5" cy="33.5" r="2.6" fill="#ff5c8a" opacity=".45"/><circle cx="38.5" cy="33.5" r="2.6" fill="#ff5c8a" opacity=".45"/>
+          <ellipse cx="24.8" cy="27.5" rx="2" ry="2.6" fill="#3b1712"/><ellipse cx="35.2" cy="27.5" rx="2" ry="2.6" fill="#3b1712"/>
+          <circle cx="24.2" cy="26.6" r=".8" fill="#fff"/><circle cx="34.6" cy="26.6" r=".8" fill="#fff"/>
+          <path d="M26 33q4 3.6 8 0" stroke="#3b1712" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </g>
+      </svg>
+      <div><h1>Supernova</h1><p class="tag">Bigger. Heavier. Faster. Older. Feed your star.</p></div>
+    </div>
+    <div class="right">
+      <span class="pill" id="stat"></span>
+      <button id="snd" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="#fff4ec" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff4ec"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+      <div class="tabs" role="group" aria-label="Mode">
+        <button id="tab-daily" aria-pressed="true">Daily</button>
+        <button id="tab-endless" aria-pressed="false">Endless</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+.quest{margin:6px 0 12px;font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(22px,3.2vw,32px);line-height:1.15}
+.quest b{color:var(--gold);font-weight:700}
+.quest b.q{color:var(--dim);letter-spacing:.12em}
+.quest small{display:block;font-family:Nunito,sans-serif;font-size:15px;color:var(--dim);font-weight:700;margin-top:6px}
+.quest.go{animation:reveal .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes reveal{0%{opacity:0;transform:translateY(10px) scale(.96)}100%{opacity:1;transform:none}}
+.stage{position:relative;border-radius:28px;overflow:hidden;background:radial-gradient(120% 90% at 50% 45%,#2b1240,#0e0516);box-shadow:inset 0 0 0 1px #ffffff12,0 20px 50px rgba(0,0,0,.4)}
+#sky{display:block;width:100%;height:clamp(320px,52vh,520px);touch-action:manipulation}
+.hud{position:absolute;inset:14px 18px auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.hud>div{display:flex;flex-direction:column;line-height:1}
+.hud .n{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(36px,5vw,48px);text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.hud .l{font-size:14px;color:var(--dim);margin-top:4px;font-weight:800}
+.hud .r{align-items:flex-end}
+#steps{color:var(--gold);text-shadow:0 0 18px rgba(255,207,74,.45),0 2px 12px rgba(0,0,0,.4)}
+.bump{animation:bump .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bump{40%{transform:scale(1.35)}}
+#time.low{color:var(--hot);animation:pulse .5s ease-in-out infinite alternate}
+.lives{display:flex;gap:6px;margin-top:10px;filter:drop-shadow(0 0 6px rgba(255,207,74,.6))}
+.lives i{width:22px;height:22px;background:var(--gold);clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%);transition:background .3s}
+.lives i.out{background:#5a3a70}
+.lives i.lose{animation:lose .7s ease-out}
+.lives i.gain{animation:gain .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes lose{0%{transform:scale(1.5) rotate(0);background:var(--hot)}100%{transform:scale(1) rotate(90deg)}}
+@keyframes gain{0%{transform:scale(.2) rotate(-90deg)}60%{transform:scale(1.6)}100%{transform:none}}
+#cls{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;margin:0;padding:5px 14px 5px 8px;border-radius:999px;background:rgba(18,7,27,.7);font-weight:800;font-size:14px;white-space:nowrap;pointer-events:none;max-width:calc(100% - 20px)}
+#cls i{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);flex:none}
+#cls span{color:var(--dim)}
+#cls[hidden]{display:none}
+#cls.go{animation:bump .5s cubic-bezier(.3,1.6,.5,1)}
+#cd{position:absolute;inset:0;display:none;place-items:center;align-content:center;pointer-events:none;text-align:center;background:rgba(14,5,22,.62)}
+#cd.on{display:grid}
+#cd.gone{background:transparent;transition:background .25s}
+#cd b{display:block;font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(90px,16vw,150px);line-height:1;color:var(--gold);text-shadow:0 0 40px rgba(255,207,74,.55),0 6px 0 rgba(0,0,0,.35)}
+#cd b.go{animation:cdn .9s cubic-bezier(.2,1.4,.4,1)}
+#cd span{font-weight:800;color:var(--dim);font-size:17px;margin-top:6px}
+@keyframes cdn{0%{transform:scale(1.8);opacity:0}30%{opacity:1}100%{transform:scale(1);opacity:.9}}
+#banner{position:absolute;left:50%;top:7%;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;white-space:nowrap}
+#banner b{display:block;font-family:Fredoka,sans-serif;font-weight:700;letter-spacing:.06em;font-size:clamp(28px,5vw,46px);color:var(--c);text-shadow:0 0 18px var(--c),0 3px 0 rgba(0,0,0,.35)}
+#banner span{display:inline-block;margin-top:4px;padding:4px 14px;border-radius:999px;background:rgba(14,5,22,.78);font-weight:800;font-size:16px;color:var(--ink);box-shadow:inset 0 0 0 2px var(--c)}
+#banner span[hidden]{display:none}
+#banner.go{animation:ban 1.9s cubic-bezier(.2,.9,.3,1)}
+#banner.huge.go{animation-duration:2.5s}
+@keyframes ban{0%{opacity:0;transform:translateX(-50%) scale(.4) rotate(-6deg)}14%{opacity:1;transform:translateX(-50%) scale(1.15) rotate(2deg)}24%{transform:translateX(-50%) scale(1) rotate(0)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-14px) scale(.96)}}
+.over{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(14,5,22,.5);overflow:auto}
+.over[hidden]{display:none}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border-radius:24px;padding:22px 24px 24px;max-width:470px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 #ffffff16}
+.card .k{font-size:15px;color:var(--dim);margin:0;font-weight:800}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 4px}
+.chips span{padding:4px 14px;border-radius:999px;background:var(--gold);color:#2a1408;font-weight:800;font-size:15px}
+.chips span+span{background:var(--hot);color:#fff}
+.chips span[hidden]{display:none}
+.card .w{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(24px,4.4vw,34px);line-height:1.12;margin:8px 0 8px}
+.card .w b{color:var(--gold)}
+.card .w b.q{color:var(--dim);letter-spacing:.12em}
+.card p{margin:0 0 6px}
+.card .eg{color:var(--dim);font-size:15px}
+.legend{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:12px 0 2px}
+.legend span{font-size:13px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(14,5,22,.6);color:var(--c);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 55%,transparent)}
+.big{min-height:56px;padding:0 34px;border:0;border-radius:18px;background:linear-gradient(180deg,#ffe28a,var(--gold));color:#2a1408;font-family:Fredoka,sans-serif;font-weight:700;font-size:21px;cursor:pointer;margin-top:14px;box-shadow:0 6px 0 #b8862a,0 10px 24px rgba(255,207,74,.3);transition:transform .12s,box-shadow .12s}
+.big:hover{transform:translateY(-1px)}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #b8862a}
+.big:disabled{opacity:.7;cursor:default}
+.ruler{position:relative;height:62px;margin:16px 10px 2px}
+.ruler .bar{position:absolute;left:0;right:0;top:30px;height:8px;border-radius:9px;background:linear-gradient(90deg,#ff6a55,#ffa04d,#ffd84a,#fff3dc,#7cc8ff);overflow:hidden}
+.ruler .cov{position:absolute;top:0;bottom:0;right:0;width:100%;background:var(--panel);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.ruler .pin{position:absolute;top:26px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:var(--ink)}
+.ruler .dot{position:absolute;top:34px;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);border:2px solid var(--bg)}
+.ruler .dot.cur{width:22px;height:22px;margin:-11px 0 0 -11px;border:0;background:radial-gradient(circle at 35% 35%,#fff,var(--c) 60%);box-shadow:0 0 16px var(--c),0 0 0 3px var(--bg);animation:pulse .9s ease-in-out infinite alternate}
+.ruler .end{position:absolute;top:0;font-weight:800;font-size:15px;white-space:nowrap;max-width:48%;overflow:hidden;text-overflow:ellipsis}
+.ruler .end.a{left:0}.ruler .end.z{right:0;text-align:right}
+.ruler .end small{color:var(--dim);font-weight:700;margin-left:6px}
+@media(max-width:560px){#sky{height:clamp(380px,60vh,520px)}#banner{top:124px}#banner b{font-size:30px}.card{padding:16px 16px 18px}.legend,.card .eg2{display:none}.big{margin-top:10px}.ruler .end small{display:none}}
+</style>
+<main class="wrap">
+  <p class="quest" id="quest"></p>
+  <section class="stage" aria-label="Your star">
+    <canvas id="sky"></canvas>
+    <div class="hud" aria-hidden="true">
+      <div><span class="n" id="steps">0</span><span class="l" id="stepsL">steps</span></div>
+      <div class="r"><span class="n" id="time">30</span><span class="l">seconds</span><div class="lives" id="lives"><i></i><i></i><i></i></div></div>
+    </div>
+    <p id="cls" aria-hidden="true"></p>
+    <div id="banner" aria-hidden="true"><b></b><span></span></div>
+    <div id="cd" aria-live="assertive"><b></b><span></span></div>
+    <div class="over" id="intro">
+      <div class="card">
+        <p class="k" id="introK">Daily #1</p>
+        <p class="chips"><span id="introM">Bigger</span><span id="introT" hidden>Animals only</span></p>
+        <p class="w" id="introW"></p>
+        <p class="eg" id="introEg"></p>
+        <p class="eg eg2" id="introEg2"></p>
+        <div class="legend" id="legend" aria-hidden="true"></div>
+        <button class="big" id="start">Start</button>
+      </div>
+    </div>
+  </section>
+  <div class="ruler" id="ruler" aria-hidden="true"><div class="bar"><div class="cov" id="cov"></div></div><i class="pin" style="left:0"></i><i class="pin" style="left:100%"></i><div id="dots"></div><span class="end a" id="endA"></span><span class="end z" id="endZ"></span></div>
+
+<style>
+.ask{margin:12px 0 0}
+form{display:flex;gap:10px}
+#guess{flex:1;height:60px;border-radius:18px;border:2px solid var(--line);background:var(--deep);padding:0 20px;font-size:21px;font-weight:700;transition:border-color .2s,box-shadow .2s}
+#guess:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 4px rgba(255,207,74,.15),0 0 24px rgba(255,207,74,.15)}
+#guess:disabled{opacity:.5}
+#guess::placeholder{color:#9c86ab}
+#add{height:60px;padding:0 24px;border:0;border-radius:18px;background:linear-gradient(180deg,#ffe28a,var(--gold));color:#2a1408;font-family:Fredoka,sans-serif;font-weight:700;font-size:20px;cursor:pointer;box-shadow:0 5px 0 #b8862a;transition:transform .1s,box-shadow .1s}
+#add:active{transform:translateY(4px);box-shadow:0 1px 0 #b8862a}
+#add:disabled,#ignite:disabled{opacity:.4;cursor:default}
+#say{min-height:30px;margin:10px 4px 0;font-weight:800}
+#say.ok{color:var(--ink)}#say.gold{color:var(--gold)}#say.no{color:var(--hot)}#say.wait{color:var(--dim)}#say.blue{color:var(--blue)}
+.shake{animation:shake .32s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px 4px;margin:10px 0 0;padding:0;list-style:none}
+.chain li{display:flex;align-items:center;gap:6px}
+.it{display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 10px;border-radius:14px;background:var(--panel);font-weight:800;font-size:15px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c,#fff) 30%,transparent)}
+.it i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);flex:none}
+.it small{color:var(--dim);font-weight:700}
+.it.end{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);padding-left:12px}
+.it.new{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.x{font-size:13px;font-weight:800;color:var(--c,var(--dim))}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
+.row2{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:18px}
+#ignite{min-height:52px;padding:0 26px;border-radius:16px;border:2px solid var(--gold);background:none;color:var(--gold);font-family:Fredoka,sans-serif;font-weight:700;font-size:18px;cursor:pointer;transition:background .2s,color .2s}
+#ignite:not(:disabled):hover{background:var(--gold);color:#2a1408}
+#ignite.ready{background:linear-gradient(90deg,#9fd8ff,#fff4ec,#ffcf4a);border-color:transparent;color:#1a0b26;animation:glow 1s ease-in-out infinite alternate}
+@keyframes glow{from{box-shadow:0 0 0 rgba(159,216,255,0)}to{box-shadow:0 0 26px rgba(159,216,255,.75)}}
+.row2 p{margin:0;color:var(--dim);font-size:15px;max-width:54ch}
+</style>
+  <section class="ask" id="play">
+    <form id="f" autocomplete="off">
+      <input id="guess" type="text" enterkeyhint="send" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="48" placeholder="Press start to begin" aria-label="Your next answer">
+      <button id="add" type="submit">Grow</button>
+    </form>
+    <p id="say" aria-live="polite"></p>
+    <ul class="chain" id="chain" aria-label="Your chain"></ul>
+    <div class="row2">
+      <p id="hint">Out of ideas? Ignite to lock in your star. If the 30 seconds run out, it ignites on its own.</p>
+      <button id="ignite">Ignite</button>
+    </div>
+  </section>
+
+<style>
+#results{background:linear-gradient(180deg,var(--panel2),var(--panel));border-radius:28px;padding:24px clamp(16px,3vw,30px) 26px;margin:24px 0 10px;box-shadow:inset 0 1px 0 #ffffff14;border-top:4px solid var(--rc,var(--gold))}
+#results[hidden]{display:none}
+#results.go{animation:reveal .6s cubic-bezier(.2,1.3,.4,1)}
+#results .k{margin:0;color:var(--dim);font-weight:800;font-size:15px}
+#results h2{font-size:clamp(34px,5.4vw,54px);line-height:1.02;margin:4px 0 0;font-weight:700;color:var(--rc,var(--gold));text-shadow:0 0 28px color-mix(in srgb,var(--rc,#ffcf4a) 40%,transparent)}
+#rSub{margin:8px 0 0;color:var(--dim);font-weight:700}
+.classes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:20px 0 4px}
+.classes div{padding:12px 6px 10px;border-radius:14px;background:rgba(14,5,22,.5);text-align:center;font-size:13px;font-weight:800;color:var(--dim)}
+.classes i{display:block;width:16px;height:16px;border-radius:50%;margin:0 auto 6px;background:var(--c);opacity:.4}
+.classes b{display:block;font-size:12px;font-weight:700;color:var(--dim);opacity:.8}
+.classes .past i{opacity:1}
+.classes .on{background:var(--deep);color:var(--ink);box-shadow:inset 0 0 0 2px var(--c),0 0 20px color-mix(in srgb,var(--c) 30%,transparent)}
+.classes .on i{opacity:1;width:22px;height:22px;margin-top:-3px;box-shadow:0 0 14px var(--c)}
+.rGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:16px}
+.box{background:rgba(14,5,22,.45);border-radius:18px;padding:16px 16px 18px}
+.box h3{margin:0 0 10px;font-size:19px}
+.box p.small{margin:-6px 0 10px;color:var(--dim);font-size:14px;font-weight:700}
+.box .chain{margin:0}
+.mix{display:flex;height:12px;border-radius:9px;overflow:hidden;margin:14px 0 8px;background:var(--deep)}
+.mix i{background:var(--c)}
+.mixL{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:800;color:var(--dim)}
+.mixL span{display:inline-flex;align-items:center;gap:6px}
+.mixL i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.gal{margin-top:12px}
+.dots{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 10px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.dots i.nova{width:16px;height:16px;margin:-2px 0;background:radial-gradient(circle,#fff,var(--c) 60%);box-shadow:0 0 12px var(--c),0 0 3px #fff}
+.dots i.dead{background:#6b5a7d;box-shadow:none}
+.gal p{margin:0;color:var(--dim);font-weight:700;font-size:15px}
+.gal p b{color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.acts button{min-height:52px;padding:0 24px;border-radius:16px;font-family:Fredoka,sans-serif;font-weight:700;font-size:19px;cursor:pointer;border:2px solid var(--ink);background:none}
+.acts .pri{background:linear-gradient(180deg,#ffe28a,var(--gold));border-color:var(--gold);color:#2a1408;box-shadow:0 5px 0 #b8862a}
+#shareTxt{display:block;width:100%;min-height:7em;margin-top:12px;border-radius:12px;border:1px solid var(--line);background:var(--deep);padding:10px;font:15px/1.4 Nunito,sans-serif}
+#shareTxt[hidden]{display:none}
+@media(max-width:560px){.classes{gap:4px}.classes div{font-size:11px;padding:10px 2px 8px}.classes b{font-size:11px}}
+</style>
+  <section id="results" hidden aria-live="polite">
+    <p class="k" id="rK"></p>
+    <h2 id="rTitle"></h2>
+    <p id="rSub"></p>
+    <div class="classes" id="classes"></div>
+    <div class="rGrid">
+      <div class="box"><h3>Your chain</h3><ul class="chain" id="rChain"></ul><div class="mix" id="mix"></div><div class="mixL" id="mixL"></div></div>
+      <div class="box"><h3 id="routeH">One way to go supernova</h3><p class="small">A route from our star catalog</p><ul class="chain" id="route"></ul></div>
+    </div>
+    <div class="box gal"><h3>Your galaxy</h3><div class="dots" id="galDots"></div><p id="galTxt"></p></div>
+    <div class="acts"><button id="copy">Share result</button><button id="next" class="pri">Next star</button></div>
+    <textarea id="shareTxt" readonly hidden aria-label="Result to copy"></textarea>
+  </section>
+</main>
+
+<style>
+.how{background:rgba(14,5,22,.6);margin-top:34px;padding-block:32px 44px}
+.how h2{font-size:clamp(26px,3.4vw,34px);margin:0 0 16px;line-height:1.1}
+.rules{display:grid;gap:18px 28px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.rule h3{font-size:20px;margin:0 0 4px;font-weight:600}
+.rule p{margin:0;color:var(--dim);font-size:16px}
+.grades{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:22px 0 0}
+.grades div{background:var(--panel);border-radius:14px;padding:10px 12px;font-size:14px;color:var(--dim);font-weight:700}
+.grades b{display:block;font-family:Fredoka,sans-serif;font-size:18px;color:var(--c)}
+.fine{color:var(--dim);font-size:14px;margin:22px 0 0}
+</style>
+<section class="how">
+  <div class="wrap">
+    <h2>How your star grows</h2>
+    <div class="rules">
+      <div class="rule"><h3>A mystery every day</h3><p>Press start and a 5-second countdown begins. The start and finish only appear on GO, so nobody can plan a chain ahead. Some days lock a theme, like animals only.</p></div>
+      <div class="rule"><h3>30 seconds per answer</h3><p>The clock resets every time your star grows, and keeps running if you leave the page. If it hits zero, your star ignites with whatever you've built.</p></div>
+      <div class="rule"><h3>Tighter steps burn hotter</h3><p>Just like real stars, blue is the hottest. A tiny step from one thing to the next scores a bigger celebration, and fits more steps into your chain.</p></div>
+      <div class="rule"><h3>Perfect fits heal</h3><p>Three lives. Going the wrong way or past the finish costs one, and losing all three collapses your star. Each perfect fit wins a lost life back.</p></div>
+      <div class="rule"><h3>Hundreds of things</h3><p>Our catalog covers hundreds of animals, foods, vehicles, buildings, planets and more. If something isn't in it yet, try another. Off-theme answers don't cost a life; they just don't count.</p></div>
+    </div>
+    <div class="grades" id="grades"></div>
+    <p class="fine" id="aiNote">Sizes, weights, speeds and ages are typical estimates. New daily star at midnight; your progress stays in this browser. <a href="../privacy.html">Privacy</a></p>
+  </div>
+</section>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const SRC = {
+size: `proton=1.7e-15
+atom|hydrogen atom=1e-10
+water molecule=2.8e-10
+molecule=5e-10
+virus|flu virus=1e-7
+bacterium|bacteria|E. coli|germ=2e-6
+red blood cell|blood cell=8e-6
+cell|human cell|skin cell=3e-5
+pollen|pollen grain=3.5e-5
+dust|speck of dust|dust particle|dust speck=5e-5#h
+hair|human hair|strand of hair=8e-5
+dust mite=3e-4#a
+grain of salt|salt|salt grain|salt crystal=4e-4#fh
+amoeba=5e-4#a
+tardigrade|water bear=5e-4#a
+grain of sugar|sugar|sugar crystal=6.5e-4#fh
+grain of sand|sand|sand grain=1e-3
+poppy seed=1.1e-3#f
+mustard seed=2e-3#f
+flea=2.5e-3#a
+sesame seed=3e-3#f
+raindrop|rain drop|drop of water|water drop|water droplet=3e-3
+tick=4e-3#a
+ant=5e-3#a
+mosquito|gnat=5e-3#a
+peppercorn=5e-3#f
+grain of rice|rice|rice grain=6e-3#fh
+ladybug|ladybird=7e-3#a
+housefly|fly|house fly=7e-3#a
+snowflake=8e-3
+pea|green pea=9e-3#f
+chickpea=1e-2#f
+spider|house spider=1e-2#a
+blueberry=1.2e-2#f
+fingernail=1.3e-2
+bee|honeybee|honey bee|bumblebee=1.5e-2#a
+button=1.5e-2#h
+marble=1.6e-2#h
+dice|die=1.6e-2#h
+dime=1.79e-2#h
+penny=1.9e-2#h
+grape=2e-2#f
+raspberry=2e-2#f
+tooth=2e-2
+beetle=2e-2#a
+nickel=2.12e-2#h
+coin=2.2e-2#h
+cherry=2.2e-2#f
+eyeball|eye=2.4e-2
+quarter=2.43e-2#h
+olive=2.5e-2#f
+acorn=2.5e-2
+almond=2.5e-2#f
+cricket=2.5e-2#a
+peanut=3e-2#f
+bottle cap=3e-2#h
+ice cube=3e-2#fh
+cockroach|roach=3e-2#a
+snail=3e-2#a
+Lego|Lego brick=3.2e-2#h
+paper clip|paperclip=3.3e-2#h
+strawberry=3.5e-2#f
+walnut=3.5e-2#f
+caterpillar=4e-2#a
+ping pong ball|table tennis ball=4e-2#h
+golf ball=4.27e-2#h
+grasshopper=5e-2#a
+eraser=5e-2#h
+plum=5e-2#f
+nose=5e-2
+egg|chicken egg=5.7e-2#f
+key|house key=6e-2#h
+lime=6e-2#f
+thumb=6e-2
+butterfly=6e-2#a
+ear=6.3e-2
+tennis ball=6.7e-2#h
+cookie=7e-2#f
+kiwi=7e-2#f
+peach=7e-2#f
+frog=7e-2#a
+cupcake=7e-2#f
+baseball=7.4e-2#h
+hockey puck|puck=7.6e-2#h
+sticky note|Post-it=7.6e-2#h
+hummingbird=8e-2#a
+apple=8e-2#f
+orange=8e-2#f
+lemon=8e-2#f
+onion=8e-2#f
+tomato=8e-2#f
+finger=8e-2
+credit card=8.6e-2#h
+mouse=9e-2#a
+donut|doughnut=9e-2#f
+crayon=9e-2#h
+softball=9.7e-2#h
+potato=0.1#f
+bagel=0.1#f
+cup|coffee mug|mug|coffee cup=0.1#h
+burger|hamburger|cheeseburger=0.11#f
+light bulb|lightbulb=0.11#h
+avocado=0.11#f
+hamster=0.12#a
+soda can|can|can of soda=0.12#fh
+heart=0.12
+grapefruit=0.12#f
+earthworm|worm=0.12#a
+mango=0.13#f
+pen=0.14#h
+marker=0.14#h
+smartphone|phone|iPhone|cell phone|cellphone|mobile phone=0.15#h
+sparrow=0.15#a
+gecko=0.15#a
+tarantula=0.15#a
+hot dog|hotdog=0.15#f
+taco=0.15#f
+pancake=0.15#f
+crab=0.15#a
+candle=0.15#h
+brain=0.15
+dollar bill=0.156#h
+spoon=0.17#h
+stapler=0.18#h
+hand=0.19
+banana=0.19#f
+pencil=0.19#h
+fork=0.19#h
+toothbrush=0.19#h
+scissors=0.2#h
+remote|TV remote|remote control=0.2#h
+starfish=0.2#a
+volleyball=0.21#h
+soccer ball=0.22#h
+bowling ball=0.22
+brick=0.22
+burrito=0.22#f
+head|human head=0.23
+book=0.23#h
+cake=0.23#f
+basketball=0.24#h
+envelope=0.24#h
+tablet|iPad=0.25#h
+coconut=0.25#f
+rat=0.25#a
+chipmunk=0.25#a
+guinea pig=0.25#a
+kitten=0.25#a
+foot|human foot=0.26
+shoe|sneaker=0.28#h
+football|American football=0.28#h
+sheet of paper|paper|piece of paper=0.28#h
+textbook|notebook=0.28#h
+pineapple=0.3#f
+ruler=0.3#h
+pizza=0.3#f
+loaf of bread|bread=0.3#f
+cereal box=0.3#fh
+pigeon=0.33#a
+laptop|computer=0.35#h
+lobster=0.35#af
+puppy=0.35#a
+bowling pin=0.38
+watermelon=0.4#f
+pumpkin=0.4#f
+rabbit|bunny=0.4#a
+chicken=0.4#a
+squirrel=0.45#a
+crow=0.45#a
+keyboard=0.45#h
+backpack=0.45#h
+cat|house cat=0.46#a
+microwave=0.5#h
+baby|newborn|infant=0.5
+duck=0.5#a
+owl=0.5#a
+mailbox=0.5
+monitor|computer monitor=0.6#h
+violin=0.6#h
+pillow=0.65#h
+tire|car tire|tyre=0.65
+baguette=0.65#f
+tennis racket|racket=0.69#h
+dog=0.7#a
+fire hydrant|hydrant=0.7
+toilet=0.7#h
+suitcase=0.7#h
+stop sign=0.75
+oven|stove=0.76#h
+skateboard=0.8#hv
+goose=0.8#a
+washing machine|washer=0.85#h
+baseball bat=0.86#h
+chair=0.9#h
+toddler=0.9
+guitar=1.0#h
+umbrella=1.0#h
+golf club=1.1#h
+penguin|emperor penguin=1.15#a
+television|TV=1.2#h
+desk=1.2#h
+child|kid=1.3
+sheep=1.3#a
+goat=1.3#a
+broom=1.4#h
+pig=1.5#a
+piano=1.5#h
+bathtub|bath tub=1.5#h
+snowboard=1.55
+hockey stick=1.6
+wolf=1.6#a
+human|person|man|woman|adult=1.7
+gorilla=1.7#a
+bicycle|bike=1.75#v
+deer=1.8#a
+refrigerator|fridge=1.8#h
+skis|ski=1.8
+dining table|table=1.8#h
+door=2.0#h
+bed=2.0#h
+velociraptor=2.0#a
+couch|sofa=2.1#h
+motorcycle|motorbike=2.1#v
+surfboard=2.1
+bear|grizzly bear|brown bear=2.2#a
+horse=2.4#a
+cow=2.4#a
+lion=2.5#a
+polar bear=2.5#a
+dolphin=2.5#a
+tiger=2.8#a
+kayak=3.5#v
+rhino|rhinoceros=3.5#a
+alligator=4#a
+hippo|hippopotamus=4#a
+car=4.5#v
+SUV=4.9#v
+canoe=5#v
+shark|great white shark=5#a
+crocodile=5#a
+minivan=5.1#v
+van=5.3#v
+giraffe=5.5#a
+pickup truck|pickup|truck=5.8#v
+limo|limousine=6#v
+boat=6#v
+elephant=6#a
+fire truck|fire engine=11#v
+school bus|bus=12#v
+T. rex|tyrannosaurus|tyrannosaurus rex=12#a
+whale shark=12#a
+giant squid=12#a
+telephone pole|utility pole=12
+house=15
+tree=15
+humpback whale=15#a
+sperm whale=16#a
+helicopter=17#v
+oak tree|oak=20
+semi truck|semi|18 wheeler|tractor trailer=22#v
+tennis court=23.8
+brachiosaurus=26#a
+blue whale|whale=27#a
+basketball court=28
+yacht=30#v
+space shuttle=37#v
+airplane|plane|jet|airliner=40#v
+olympic pool|swimming pool|pool=50
+White House=52
+Leaning Tower of Pisa=57
+jumbo jet|Boeing 747|747=70.7#v
+Taj Mahal=73
+sequoia|giant sequoia=85
+Statue of Liberty=93
+Big Ben=96
+redwood|redwood tree=100
+school=100
+soccer field=105
+International Space Station|space station|ISS=109
+submarine=110#v
+football field=110
+Saturn V=111#v
+London Eye=135
+train=150#v
+Colosseum=189
+ship=200#v
+Great Pyramid|pyramid|pyramids|pyramids of Giza=230
+stadium|football stadium=250
+Titanic=269#v
+skyscraper=300
+cruise ship=330#v
+Eiffel Tower=330
+aircraft carrier=333#v
+Hoover Dam=379
+Empire State Building=443
+Burj Khalifa=828
+Brooklyn Bridge=1834
+Golden Gate Bridge=2737
+mountain|airport=3000
+Mount Fuji|Fuji=3776
+Central Park=4000
+Mount Kilimanjaro|Kilimanjaro=5895
+Mount Everest|Everest=8849
+city=20000
+Manhattan=21600
+Lake Tahoe=35000
+Grand Canyon=446000
+Lake Michigan=494000
+hurricane=500000
+Florida=720000
+Great Britain=1000000
+Texas|California=1240000
+Great Barrier Reef=2300000
+Pluto=2377000
+Moon=3474800
+Australia=4000000
+United States|USA|America=4500000
+Mercury=4879000
+Mars=6779000
+Africa=8000000
+Russia=9000000
+ocean|Atlantic Ocean=1e7
+Venus=12104000
+Earth|planet Earth=12742000
+Pacific Ocean=19800000
+Neptune=49244000
+Uranus=50724000
+Saturn=116460000
+Jupiter=139820000
+Sun=1392700000
+Earth's orbit|orbit of Earth=3e11
+Betelgeuse=1e12
+solar system|our solar system=9e12
+light year|lightyear=9.46e15
+Milky Way|Milky Way galaxy|galaxy|our galaxy=1e21
+Andromeda|Andromeda galaxy=2.2e21
+universe|observable universe=8.8e26`,
+weight: `flea=5e-7#a
+grain of sand|sand grain=6.7e-7
+mosquito=2.5e-6#a
+ant=3e-6#a
+snowflake=3e-6
+feather=8e-6
+housefly|fly=1.2e-5#a
+raindrop|rain drop=1.4e-5
+ladybug=2e-5#a
+grain of rice|rice grain|rice=2.5e-5#f
+bee|honeybee=1e-4#a
+pea=2e-4#f
+peanut=5e-4#f
+blueberry=1e-3#f
+paper clip|paperclip=1e-3#h
+dollar bill=1e-3#h
+almond=1.2e-3#f
+dime=2.27e-3#h
+penny=2.5e-3#h
+hummingbird=4e-3#a
+raspberry=4e-3#f
+grape=5e-3#f
+quarter=5.67e-3#h
+pencil=7e-3#h
+cherry=8e-3#f
+key|house key=1e-2#h
+strawberry=1.2e-2#f
+cookie|Oreo=1.5e-2#f
+mouse=2e-2#a
+toothbrush=2e-2#h
+AA battery|battery=2.3e-2#h
+spoon=3e-2#h
+slice of bread=3e-2#f
+sparrow=3e-2#a
+fork=4e-2#h
+chocolate bar|candy bar=4.5e-2#f
+golf ball=4.6e-2#h
+egg|chicken egg=5e-2#f
+hot dog=5e-2#f
+tennis ball=5.8e-2#h
+carrot=6e-2#f
+donut|doughnut=6e-2#f
+deck of cards=0.1#h
+lemon=0.1#f
+stick of butter=0.113#f
+banana=0.12#f
+orange=0.13#f
+baseball=0.145#h
+apple=0.15#f
+hamster=0.15#a
+smartphone|phone|iPhone|cell phone=0.2#h
+potato=0.2#f
+avocado=0.2#f
+burger|hamburger|cheeseburger=0.2#f
+mango=0.25#f
+shoe|sneaker=0.3#h
+grapefruit=0.3#f
+mug|coffee mug=0.35#h
+soda can|can of soda=0.38#fh
+football=0.42#h
+soccer ball=0.43#h
+book=0.5#h
+loaf of bread|bread=0.5#f
+squirrel=0.5#a
+pillow=0.6#h
+basketball=0.62#h
+coconut=0.7#f
+guinea pig=0.9#a
+pizza=0.9#f
+cabbage=1#f
+rotisserie chicken=1.3#f
+laptop|computer=1.5#h
+textbook=1.5#h
+cantaloupe=1.5#f
+pineapple=1.6#f
+toaster=2#h
+rabbit|bunny=2#a
+chicken=2.5#a
+brick=2.7
+newborn baby|baby|newborn=3.4
+gallon of milk|milk jug=3.9#f
+ham=4#f
+cat|house cat=4.5#a
+vacuum|vacuum cleaner=6#h
+pumpkin=6#f
+bowling ball=6.5
+turkey=7#af
+chair=7#h
+watermelon=9#f
+car tire|tire=10
+toddler=12
+bicycle|bike=12#v
+microwave=15#h
+television|TV=15#h
+suitcase=20#h
+dog=20#a
+beaver=20#a
+desk=30#h
+mattress=30#h
+dining table|table=40#h
+couch|sofa=50#h
+dishwasher=50#h
+kangaroo=60#a
+human|person|adult|man|woman=70
+washing machine=75#h
+oven|stove=80#h
+refrigerator|fridge=100#h
+sumo wrestler=150
+gorilla=160#a
+lion=190#a
+motorcycle|motorbike=200#v
+tiger=220#a
+piano=300#h
+bear|grizzly bear=300#a
+polar bear=450#a
+horse=500#a
+moose=500#a
+cow=700#a
+giraffe=1200#a
+car=1500#v
+hippo|hippopotamus=1500#a
+rhino|rhinoceros=2300#a
+pickup truck|truck=2500#v
+elephant=6000#a
+T. rex|tyrannosaurus rex=8000#a
+school bus|bus=12000#v
+humpback whale=30000#a
+semi truck|18 wheeler=36000#v
+tank=60000#v
+blue whale|whale=150000#a
+Statue of Liberty=204000
+jumbo jet|Boeing 747|747=400000#v
+International Space Station|ISS|space station=420000#v
+cloud|cumulus cloud=500000
+space shuttle=2000000#v
+Eiffel Tower=10100000
+Titanic=47000000#v
+aircraft carrier=100000000#v
+Empire State Building=330000000
+Great Pyramid|pyramid|pyramids=6000000000
+Mount Everest|Everest=1.6e14
+Moon=7.35e22
+Earth=5.97e24
+Jupiter=1.9e27
+Sun=1.99e30
+Milky Way|galaxy=3e42`,
+speed: `glacier=2.6e-5
+starfish=0.006#a
+garden snail|snail=0.03#a
+ant=0.1#a
+sloth=0.15#a
+tortoise|turtle=0.2#a
+spider|house spider=1.2#a
+escalator=1.1
+walking|human walking|walk=3
+rowboat=4#v
+canoe=4.5#v
+frog=5#a
+kayak=5.5#v
+penguin=6#a
+hedgehog=6#a
+jogging|jogger=6
+mouse=8#a
+sailboat=8#v
+chicken=9#a
+skateboard=10#v
+hot air balloon=10#v
+crocodile=10#a
+pig=11#a
+alligator=11#a
+bicycle|bike=12#v
+squirrel=12#a
+black mamba|snake=12#a
+bee|honeybee=15#a
+scooter|electric scooter=15#v
+golf cart=15#v
+hippo|hippopotamus=19#a
+dog=20#a
+dolphin=22#a
+elephant=24#a
+rabbit|bunny=25#a
+shark|great white shark=25#a
+submarine=25#v
+tractor=25#v
+cruise ship=26#v
+Usain Bolt=27.8
+moped=30#v
+cat|house cat=30#a
+horse=30#a
+hummingbird=30#a
+fox=30#a
+grizzly bear|bear=33#a
+orca|killer whale=34#a
+deer=35#a
+giraffe=35#a
+aircraft carrier=35#v
+wolf=38#a
+jackrabbit=40#a
+zebra=40#a
+ostrich=43#a
+kangaroo=44#a
+racehorse=44#a
+greyhound=45#a
+tank=45#v
+lion=50#a
+speedboat=50#v
+hovercraft=50#v
+school bus|bus=55#v
+pronghorn=55#a
+pigeon|racing pigeon=60#a
+jet ski=60#v
+soccer ball|soccer kick=60
+car=65#v
+semi truck=65#v
+sailfish=68#a
+cheetah=70#a
+motorcycle|motorbike=75#v
+train=80#v
+hockey puck|slapshot=100
+fastball|baseball pitch|baseball=95
+tennis serve|tennis ball=130
+small plane|Cessna=140#v
+helicopter=160#v
+golf ball=170
+bullet train|high speed train=200#v
+NASCAR|NASCAR car|stock car=200#v
+arrow=205
+race car|Formula 1 car|F1 car=220#v
+peregrine falcon|falcon=240#a
+tsunami=500
+airplane|plane|jet|airliner|jumbo jet=575#v
+speed of sound|sound=767
+Concorde=1350#v
+fighter jet=1500#v
+bullet=1700
+International Space Station|ISS=17150#v
+space shuttle=17500#v
+rocket=25000#v
+Voyager|Voyager 1=38000#v
+Earth=67000
+lightning=270000
+Parker Solar Probe=430000#v
+light|speed of light=670616629`,
+age: `ChatGPT=4
+TikTok=10
+Fortnite=9
+Nintendo Switch=9
+Snapchat=15
+iPad=16
+Instagram=16
+Minecraft=17
+iPhone=19
+Twitter=20
+Spotify=20
+YouTube=21
+Facebook=22
+iPod=25
+Xbox=25
+Wikipedia=25
+Google=28
+Netflix=29
+Harry Potter=29
+Pokémon|Pokemon=30
+Amazon=32
+PlayStation=32
+World Wide Web|the web=37
+Game Boy=37
+Super Mario|Mario=41
+Walkman=47
+Star Wars=49
+Apple|Apple company=50
+Microsoft=51
+cell phone|mobile phone=53
+video games|Pong=54
+email=55
+internet=57
+moon landing=57
+Lego=68
+Barbie=67
+the Beatles|Beatles=66
+Disneyland=71
+microwave|microwave oven=80
+McDonald's=86
+chocolate chip cookie=88
+Superman=88
+Golden Gate Bridge=89
+Monopoly=91
+Empire State Building=95
+Mickey Mouse=98
+sliced bread=98
+television|TV=99
+Oreo=114
+crossword=113
+Titanic=115
+Model T=118
+popsicle=121
+airplane|plane=123
+crayons|Crayola=123
+teddy bear=124
+Hershey bar=126
+radio=131
+Ferris wheel=133
+basketball=135
+Eiffel Tower=137
+car|automobile=140
+Coca-Cola|Coke=140
+Statue of Liberty=140
+light bulb|lightbulb=147
+telephone|phone=150
+jeans=153
+soccer=163
+baseball=181
+photograph|photo|camera=200
+bicycle|bike=209
+train|steam train|locomotive=222
+United States|USA|America=250
+steam engine=314
+piano=326
+telescope=418
+Hamlet|Shakespeare=425
+Mona Lisa=523
+Machu Picchu=576
+printing press=586
+Colosseum=1946
+Roman Empire=2053
+Great Wall|Great Wall of China=2246
+Parthenon=2464
+Olympics|Olympic Games=2802
+pyramids|Great Pyramid|pyramids of Giza=4586
+Stonehenge=5026
+writing=5226
+wheel=5526
+farming|agriculture=12000
+bread=14400
+dogs|pet dogs=15000
+cave paintings=44000
+humans|people|Homo sapiens=300000
+fire=1000000
+Grand Canyon=6000000
+dinosaur extinction|dinosaurs extinct|asteroid impact=66000000
+T. rex=68000000
+flowers=130000000
+dinosaurs=230000000
+trees=385000000
+sharks=450000000
+Moon=4500000000
+Earth=4540000000
+Sun|solar system=4600000000
+Milky Way|galaxy=13600000000
+universe|Big Bang=13800000000`
+};
+
+function norm(s){
+  s = String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’‘`]/g, "'").replace(/-/g, ' ').replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return s.replace(/^(a|an|one|some) /, '');
+}
+function keyOf(s){return norm(s).replace(/^the /, '').replace(/[\s']/g, '');}
+const CAT = {};
+for (const [m, src] of Object.entries(SRC)){
+  const map = new Map(), list = [];
+  src.trim().split('\n').forEach(line => {
+    const [lhs, tags = ''] = line.split('#'), i = lhs.lastIndexOf('='), names = lhs.slice(0, i).split('|'), v = Number(lhs.slice(i + 1));
+    list.push({n: names[0], v, t: tags});
+    names.forEach(n => {const k = keyOf(n); if (!map.has(k)) map.set(k, {n, v, t: tags});});
+  });
+  CAT[m] = {map, list};
+}
+const num = x => x >= 100 ? Math.round(x).toLocaleString() : x >= 10 ? String(Math.round(x)) : String(+x.toPrecision(2));
+const SUP = d => String(d).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c] || c).join('');
+function fmtSize(m){
+  if (m < 1e-6) return num(m * 1e9) + ' nm';
+  if (m < 1e-3) return num(m * 1e6) + ' µm';
+  if (m < 1e-2) return num(m * 1e3) + ' mm';
+  if (m < 1) return num(m * 100) + ' cm';
+  if (m < 1000) return num(m) + ' m';
+  if (m < 1e9) return num(m / 1000) + ' km';
+  if (m < 9.46e14) return num(m / 1e9) + ' million km';
+  const ly = m / 9.46e15; return ly >= 1e9 ? num(ly / 1e9) + ' billion light years' : num(ly) + ' light years';
+}
+function fmtKg(k){
+  if (k < 1e-3) return num(k * 1e6) + ' mg';
+  if (k < 1) return num(k * 1e3) + ' g';
+  if (k < 1000) return num(k) + ' kg';
+  const t = k / 1000;
+  if (t < 1e6) return num(t) + ' tonnes';
+  if (t < 1e9) return num(t / 1e6) + ' million tonnes';
+  if (t < 1e12) return num(t / 1e9) + ' billion tonnes';
+  if (t < 1e15) return num(t / 1e12) + ' trillion tonnes';
+  const e = Math.floor(Math.log10(t)); return num(t / 10 ** e) + ' × 10' + SUP(e) + ' tonnes';
+}
+function fmtMph(v){return v < 1 ? num(v * 5280) + ' feet per hour' : num(v) + ' mph';}
+function fmtAge(y){return y < 1 ? 'brand new' : y < 1e6 ? num(y) + (y < 1.5 ? ' year old' : ' years old') : y < 1e9 ? num(y / 1e6) + ' million years old' : num(y / 1e9) + ' billion years old';}
+const MEAS = {
+  size: {title: 'Bigger', word: 'bigger', more: 'bigger than', less: 'smaller than', same: 'about the same size as', fmt: fmtSize},
+  weight: {title: 'Heavier', word: 'heavier', more: 'heavier than', less: 'lighter than', same: 'about as heavy as', fmt: fmtKg},
+  speed: {title: 'Faster', word: 'faster', more: 'faster than', less: 'slower than', same: 'about as fast as', fmt: fmtMph},
+  age: {title: 'Older', word: 'older', more: 'older than', less: 'newer than', same: 'about as old as', fmt: fmtAge},
+};
+const THEMES = {a: 'Animals only', f: 'Food only', h: 'Things in your house', v: 'Vehicles only'};
+const NOUN = {a: 'an animal', f: 'a food', h: 'something in a house', v: 'a vehicle'};
+const RULE = {a: 'be an animal', f: 'be a food', h: "be something you'd find in a house", v: 'be a vehicle'};
+const DAILY = [
+  {m: 'size', a: 'grain of sand', b: 'Moon'},
+  {m: 'weight', th: 'a', a: 'ant', b: 'blue whale'},
+  {m: 'speed', a: 'sloth', b: 'airplane'},
+  {m: 'age', a: 'TikTok', b: 'pyramids'},
+  {m: 'size', th: 'f', a: 'grain of rice', b: 'watermelon'},
+  {m: 'weight', th: 'h', a: 'paper clip', b: 'refrigerator'},
+  {m: 'speed', th: 'a', a: 'snail', b: 'cheetah'},
+  {m: 'size', th: 'a', a: 'flea', b: 'blue whale'},
+  {m: 'age', a: 'iPhone', b: 'dinosaurs'},
+  {m: 'weight', a: 'feather', b: 'Eiffel Tower'},
+  {m: 'speed', th: 'v', a: 'skateboard', b: 'space shuttle'},
+  {m: 'size', th: 'h', a: 'paper clip', b: 'bed'},
+  {m: 'age', a: 'Minecraft', b: 'Moon'},
+  {m: 'weight', th: 'f', a: 'grain of rice', b: 'watermelon'},
+];
+const CLASSES = [['Red dwarf', '#ff6a55'], ['Sun-like star', '#ffb347'], ['Giant', '#ffe08a'], ['Supergiant', '#fff3dc'], ['Supernova', '#9fd8ff']];
+const THR = [0, .25, .5, .75, 1];
+const GR = [
+  {n: 'Giant leap', c: '#ff6a55', sq: '🟥', d: '×10 or more'},
+  {n: 'Leap', c: '#ffa04d', sq: '🟧', d: 'under ×10'},
+  {n: 'Nice step', c: '#ffd84a', sq: '🟨', d: 'under ×3'},
+  {n: 'Tight squeeze', c: '#fff3dc', sq: '⬜', d: 'under ×1.6'},
+  {n: 'Perfect fit', c: '#7cc8ff', sq: '🟦', d: 'under ×1.3 · heals a life'},
+];
+const gradeOf = rt => rt < 1.3 ? 4 : rt < 1.6 ? 3 : rt < 3 ? 2 : rt < 10 ? 1 : 0;
+const BAD = /\b(fuck\w*|shit\w*|dick|dicks|dickhead\w*|cocks?|cunt\w*|porn\w*|whore\w*|bitch\w*|bastards?|sluts?|jizz|nigg\w*|fags?|faggot\w*|rape\w*|rapist|penis|vagina|tits?|boobs?)\b/;
+const LIVES = 3, SAME = 1.1, TL = 30, CHG = 1.25;
+
+const THE = new Set('moon sun universe observableuniverse solarsystem oursolarsystem eiffeltower empirestatebuilding statueofliberty grandcanyon greatbarrierreef whitehouse goldengatebridge brooklynbridge greatpyramid pyramids pyramidsofgiza leaningtowerofpisa internationalspacestation iss pacificocean atlanticocean milkyway milkywaygalaxy spaceshuttle titanic colosseum tajmahal hooverdam londoneye unitedstates usa internet worldwideweb web beatles olympics olympicgames romanempire parthenon greatwall greatwallofchina monalisa printingpress moonlanding dinosaurextinction speedofsound speedoflight concorde wheel telephone telescope steamengine bigbang'.split(' '));
+const NOART = new Set('sand salt sugar rice dust pollen bacteria paper bread light sound walking humanwalking jogging fire farming agriculture writing email radio television tv humans people homosapiens dogs petdogs dinosaurs dinosaursextinct sharks trees flowers cavepaintings lightning videogames crayons jeans soccer baseball basketball'.split(' '));
+function the(n){
+  const k = keyOf(n), d = n.replace(/^the /i, '');
+  if (THE.has(k)) return 'the ' + d;
+  if (NOART.has(k) || /^[A-Z0-9]/.test(d)) return d;
+  return (/^[aeiou]/i.test(d) && !/^(uni|eu|one|use)/i.test(d) ? 'an ' : 'a ') + d;
+}
+const cap = s => /^[a-z][A-Z]/.test(s) ? s : s.charAt(0).toUpperCase() + s.slice(1);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+
+let learned = {};
+try{learned = JSON.parse(localStorage.getItem('sn-learned2')) || {};}catch(e){learned = {};}
+function lookup(m, text){
+  const k = keyOf(text), L = learned[m] || {};
+  for (const c of [k, k.replace(/s$/, ''), k.replace(/es$/, ''), k.replace(/ies$/, 'y')]){
+    if (CAT[m].map.has(c)){const it = CAT[m].map.get(c); return {k: c, v: it.v, n: it.n, t: it.t};}
+    if (L[c]) return {k: c, v: L[c][0], n: L[c][1], ai: true, fits: L[c][2] || {}};
+  }
+  return null;
+}
+const val = (m, n) => CAT[m].map.get(keyOf(n)).v;
+const PARS = {};
+function ladder(g){
+  const va = val(g.m, g.a), vb = val(g.m, g.b), seen = new Set();
+  const its = CAT[g.m].list.filter(it => (!g.th || it.t.includes(g.th)) && it.v >= va * SAME && it.v <= vb / SAME).sort((p, q) => p.v - q.v);
+  const out = []; let last = va;
+  for (const it of its){const k = keyOf(it.n); if (it.v >= last * SAME && !seen.has(k)){out.push(it); seen.add(k); last = it.v;}}
+  return out;
+}
+function par(g){
+  const key = [g.m, g.th, g.a, g.b].join('|'); if (PARS[key]) return PARS[key];
+  return PARS[key] = Math.max(4, Math.round(2 * Math.sqrt(ladder(g).length)));
+}
+function route(g){
+  const ch = ladder(g), P = par(g);
+  if (ch.length <= P) return ch;
+  const out = []; for (let i = 0; i < P; i++) out.push(ch[Math.round((i + .5) * ch.length / P - .5)]);
+  return out;
+}
+
+/* dates and state */
+const now = new Date();
+const dk = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+const dayNo = Math.max(1, Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(2026, 11, 20)) / 864e5) + 1);
+const mk = d => ({m: d.m, th: d.th || '', a: d.a, b: d.b, chain: [], log: [], lives: LIVES, phase: 'ready', left: TL, dl: 0, timedOut: false, seen: false, heals: 0});
+function randStar(){
+  const ms = ['size', 'weight', 'speed', 'age'];
+  for (let t = 0; t < 500; t++){
+    const m = ms[Math.floor(Math.random() * 4)];
+    const ths = m === 'age' ? [''] : ['', '', 'a', 'f', 'h', 'v'];
+    const th = ths[Math.floor(Math.random() * ths.length)];
+    const pool = CAT[m].list.filter(it => !th || it.t.includes(th));
+    if (pool.length < 12) continue;
+    const a = pool[Math.floor(Math.random() * pool.length)], b = pool[Math.floor(Math.random() * pool.length)];
+    const o = Math.log10(b.v / a.v);
+    if (o >= 2 && o <= 7){const g = {m, th, a: a.n, b: b.n}; if (par(g) >= 5) return g;}
+  }
+  return DAILY[1];
+}
+const fresh = () => ({v: 3, mode: 'daily', daily: {dk, ...mk(DAILY[(dayNo - 1) % DAILY.length])}, endless: {...mk(randStar()), played: 0, novas: 0, best: 0}, streak: {n: 0, last: 0}, gal: []});
+let state;
+const G = () => state[state.mode];
+const M = g => MEAS[g.m];
+const cur = g => g.chain.length ? g.chain[g.chain.length - 1] : {n: g.a, v: val(g.m, g.a)};
+const classAt = (n, P) => {const q = n / P; return q >= 1 ? 4 : q >= .75 ? 3 : q >= .5 ? 2 : q >= .25 ? 1 : 0;};
+const classOf = g => classAt(g.chain.length, par(g));
+const grades = g => {let prev = val(g.m, g.a); return g.chain.map(it => {const gr = gradeOf(it.v / prev); prev = it.v; return gr;});};
+function save(){try{localStorage.setItem('sn-v1', JSON.stringify(state));}catch(e){}}
+
+/* Claude judge */
+let sampler = null, aiOff = false, busy = false, warmed = false;
+try{warmed = localStorage.getItem('sn-ai') === '1';}catch(e){}
+async function ask(prompt){
+  if (typeof sampler.json === 'function') return await sampler.json(prompt, {modelTier: 'quick'});
+  const r = await sampler(prompt, {modelTier: 'quick'}); const m = (r.text || '').match(/\{[\s\S]*\}/); return m ? JSON.parse(m[0]) : null;
+}
+const ASK = {
+  size: 'its typical size as its longest dimension in meters (a place or structure: its length or width; a living thing: a typical adult; a planet or star: its diameter)',
+  weight: 'its typical weight in kilograms (a living thing: a typical adult)',
+  speed: 'its typical top speed in miles per hour (animals: top running, swimming or flying speed; vehicles: typical top speed; objects: how fast they typically travel when thrown, hit, shot or used)',
+  age: 'how many years ago, counting back from 2026, it first appeared, was invented, founded, built or released',
+};
+async function estimate(g, text){
+  if (!sampler || aiOff) return null;
+  const th = g.th ? ` Also decide whether it counts as ${NOUN[g.th]} in an everyday sense.` : '';
+  const prompt = `You are the judge in a game where each answer must be ${M(g).word} than the last. For "${text}", estimate ${ASK[g.m]}. If it is not a real thing that this can be estimated for (an idea, a feeling, an action, or nonsense), use null.${th} Reply with JSON only: {"name": "short lowercase name", "value": number or null${g.th ? ', "fits": true or false' : ''}}`;
+  try{
+    const r = await ask(prompt); if (!r) return null;
+    const v = Number(r.value);
+    return {v: isFinite(v) && v > 0 ? v : 0, n: String(r.name || text).toLowerCase().slice(0, 40), fits: g.th ? r.fits === true : true};
+  }catch(e){if (e && e.code === 'not_granted') aiOff = true; return null;}
+}
+
+/* sound: synthesized, no files */
+const SND = {on: true, ctx: null, out: null, noise: null};
+try{SND.on = localStorage.getItem('sn-sound') !== '0';}catch(e){}
+function actx(){
+  if (!SND.ctx){
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    try{SND.ctx = new AC();}catch(e){return null;}
+    SND.out = SND.ctx.createGain(); SND.out.gain.value = .55;
+    const comp = SND.ctx.createDynamicsCompressor(); SND.out.connect(comp); comp.connect(SND.ctx.destination);
+    const len = SND.ctx.sampleRate * 2; SND.noise = SND.ctx.createBuffer(1, len, SND.ctx.sampleRate);
+    const d = SND.noise.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (SND.ctx.state === 'suspended') SND.ctx.resume().catch(() => {});
+  return SND.ctx;
+}
+function tone(f, t0, dur, type, vol, to){
+  const c = SND.ctx, o = c.createOscillator(), g = c.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0); if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol || .2, t0 + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  o.connect(g); g.connect(SND.out); o.start(t0); o.stop(t0 + dur + .05);
+}
+function pad(f, t0, dur, type, vol, atk){
+  const c = SND.ctx, o = c.createOscillator(), g = c.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
+  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + (atk || .25)); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  o.connect(g); g.connect(SND.out); o.start(t0); o.stop(t0 + dur + .05);
+}
+function whoosh(t0, dur, vol, f1, f2){
+  const c = SND.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = SND.noise; f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(f1, t0); f.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + dur * .6); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  s.connect(f); f.connect(g); g.connect(SND.out); s.start(t0); s.stop(t0 + dur + .05);
+}
+const N = {C4: 261.63, G4: 392, C5: 523.25, D5: 587.33, Eb5: 622.25, E5: 659.25, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.5, D6: 1174.7, E6: 1318.5, G6: 1568, A6: 1760, C7: 2093, D7: 2349.3, E7: 2637};
+const SCALE = [N.C5, N.D5, N.E5, N.G5, N.A5, N.C6, N.D6, N.E6, N.G6, N.A6, N.C7, N.D7, N.E7];
+function sfx(kind, a){
+  if (!SND.on) return; const c = actx(); if (!c) return; const t = c.currentTime + .01;
+  try{
+    if (kind === 'step'){
+      const f = SCALE[Math.min(SCALE.length - 1, Math.max(0, a.k - 1))], gr = a.gr;
+      if (gr === 0){tone(f / 2, t, .14, 'sine', .22, f); tone(f, t + .1, .3, 'triangle', .15);}
+      else if (gr === 1){tone(f, t, .3, 'triangle', .18); tone(f * 1.5, t + .07, .32, 'triangle', .12);}
+      else if (gr === 2){[1, 1.25, 1.5].forEach((m, i) => tone(f * m, t + i * .055, .34, 'triangle', .15)); tone(f * 2, t + .17, .5, 'sine', .07);}
+      else if (gr === 3){whoosh(t, .3, .08, 900, 5000); [1, 1.25, 1.5, 2].forEach((m, i) => tone(f * m, t + i * .05, .38, 'triangle', .14)); for (let i = 0; i < 4; i++) tone(Math.min(9000, f * 4 * (1 + i * .12)), t + .2 + i * .05, .22, 'sine', .04);}
+      else {whoosh(t, .45, .14, 500, 7000); tone(80, t, .4, 'sine', .28, 40); [1, 1.25, 1.5, 2, 2.5].forEach((m, i) => tone(f * m, t + .05 + i * .05, .5, 'triangle', .13)); tone(Math.min(9000, f * 4), t + .3, 1.2, 'sine', .07); for (let i = 0; i < 8; i++) tone(2400 + Math.random() * 2400, t + .35 + i * .06, .2, 'sine', .04);}
+    }
+    else if (kind === 'feed'){whoosh(t, .32, .05, 400, 2600);}
+    else if (kind === 'up'){[N.C5, N.E5, N.G5, N.C6].forEach((f, i) => tone(f, t + i * .08, .45, 'triangle', .14)); pad(N.C6, t + .3, 1.1, 'sine', .07, .05); pad(N.G5, t + .3, 1.1, 'sine', .05, .05);}
+    else if (kind === 'ready'){whoosh(t, .7, .1, 300, 6000); [N.C6, N.E6, N.G6, N.B5 * 2, N.D7].forEach((f, i) => tone(f, t + i * .07, .7, 'triangle', .1)); for (let i = 0; i < 10; i++) tone(3000 + Math.random() * 2500, t + .3 + i * .07, .18, 'sine', .035);}
+    else if (kind === 'heal'){[N.E6, N.A6, N.E7].forEach((f, i) => tone(f, t + i * .08, .4, 'sine', .12));}
+    else if (kind === 'strike'){tone(180, t, .4, 'sawtooth', .08, 55); tone(95, t, .35, 'sine', .32, 38); whoosh(t, .28, .14, 1600, 180);}
+    else if (kind === 'same'){tone(440, t, .08, 'square', .05); tone(440, t + .11, .08, 'square', .05);}
+    else if (kind === 'no'){tone(220, t, .16, 'sine', .2, 130);}
+    else if (kind === 'think'){tone(N.A5, t, .1, 'sine', .08); tone(N.C6, t + .1, .12, 'sine', .07);}
+    else if (kind === 'tick'){tone(1250, t, .05, 'square', .045);}
+    else if (kind === 'cd'){tone(N.G5, t, .14, 'triangle', .16); tone(N.G6, t, .08, 'sine', .05);}
+    else if (kind === 'start'){[N.C5, N.G5, N.C6].forEach((f, i) => tone(f, t + i * .09, .25, 'triangle', .14)); whoosh(t, .4, .06, 300, 2500);}
+    else if (kind === 'charge'){tone(140, t, CHG, 'sawtooth', .05, 1500); tone(280, t, CHG, 'sine', .08, 2400); whoosh(t, CHG, .14, 200, 7000);}
+    else if (kind === 'nova'){
+      tone(70, t, 2, 'sine', .5, 26); whoosh(t, 1.6, .34, 4000, 110); whoosh(t, .5, .2, 600, 9000);
+      [N.C4, N.G4, N.C5, N.E5, N.G5, N.C6, N.E6].forEach(f => pad(f, t + .12, 3.2, 'triangle', .06, .3));
+      [N.C6, N.E6, N.G6, N.C7, N.E7].forEach((f, i) => tone(f, t + .25 + i * .08, .6, 'triangle', .1));
+      for (let i = 0; i < 16; i++) tone(2200 + Math.random() * 3200, t + .5 + i * .09, .22, 'sine', .04);
+    }
+    else if (kind === 'ignite'){const ns = [N.C5, N.E5, N.G5, N.C6, N.E6].slice(0, 2 + a); ns.forEach((f, i) => tone(f, t + i * .09, .6, 'triangle', .13)); pad(ns[ns.length - 1], t + .2, 1.2, 'sine', .06, .05); whoosh(t, .5, .07, 300, 3000);}
+    else if (kind === 'collapse'){tone(760, t, 1.1, 'triangle', .14, 55); whoosh(t, 1, .16, 5000, 150); [N.G5, N.Eb5, N.C5].forEach((f, i) => tone(f, t + 1 + i * .18, .4, 'triangle', .11));}
+  }catch(e){}
+}
+
+/* star scene */
+const cv = $('#sky'), x = cv.getContext('2d');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W = 0, H = 0, pulse = 0, hurt = 0, flash = 0, flashCol = '255,255,255', quake = 0, dispR = 0, vis = 0;
+let mood = 'idle', moodT = 0, blinkT = 2.5, charging = 0, revealHold = false, boomBig = false, boomT = 9, collapseT = 9, remnant = [];
+let fx = [], tags = [], waves = [], feeds = [], meteors = [], nextShoot = 4, neb = null;
+const bg = Array.from({length: 170}, () => [Math.random(), Math.random(), Math.random() * 1.4 + .3, Math.random() * 6.28, .5 + Math.random()]);
+function sizeCanvas(){
+  const d = window.devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d); x.setTransform(d, 0, 0, d, 0, 0);
+  neb = document.createElement('canvas'); neb.width = Math.max(1, Math.round(W / 2)); neb.height = Math.max(1, Math.round(H / 2));
+  const n = neb.getContext('2d');
+  [[.15, .2, '#ff5c8a', .17], [.85, .25, '#9b7bff', .16], [.78, .88, '#7cc8ff', .12], [.18, .85, '#ffb347', .1]].forEach(([px, py, c, a]) => {
+    const gr = n.createRadialGradient(px * neb.width, py * neb.height, 0, px * neb.width, py * neb.height, neb.width * .45);
+    gr.addColorStop(0, c + Math.round(a * 255).toString(16).padStart(2, '0')); gr.addColorStop(1, c + '00');
+    n.fillStyle = gr; n.fillRect(0, 0, neb.width, neb.height);
+  });
+}
+const STOPS = [[0, [255, 96, 70]], [.25, [255, 160, 70]], [.5, [255, 214, 110]], [.75, [255, 244, 228]], [1, [160, 215, 255]]];
+function starRGB(q){
+  q = clamp(q);
+  for (let i = 1; i < STOPS.length; i++) if (q <= STOPS[i][0]){const [a, ca] = STOPS[i - 1], [b, cb] = STOPS[i], f = (q - a) / (b - a); return ca.map((c, j) => Math.round(c + (cb[j] - c) * f));}
+  return STOPS[4][1];
+}
+const mix = (p, q, f) => p.map((c, i) => Math.round(c + (q[i] - c) * f));
+const hexRGB = h => {const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255];};
+const starXY = () => [W / 2, H * .54];
+function burst(n, px, py, rgb, sp, star){if (still) n = Math.ceil(n / 4); for (let k = 0; k < n; k++){const a = Math.random() * 6.28, s = sp * (.35 + Math.random()); fx.push({x: px, y: py, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, life: .6 + Math.random() * .8, c: rgb, star, sz: star ? 3 + Math.random() * 3 : 2 + Math.random() * 2});}}
+function wave(px, py, col, max, w){waves.push({x: px, y: py, col, max, w: w || 3, t: 0});}
+function sparkle(px, py, s){x.beginPath(); for (let i = 0; i < 8; i++){const a = i * Math.PI / 4, rr = i % 2 ? s * .3 : s; x.lineTo(px + Math.cos(a) * rr, py + Math.sin(a) * rr);} x.closePath(); x.fill();}
+function mkRemnant(){const cols = ['255,92,138', '124,200,255', '255,207,74', '155,123,255', '255,160,77', '255,243,220']; return Array.from({length: 12}, (_, i) => ({a: i / 12 * 6.28 + Math.random() * .5, d: .25 + Math.random() * .6, r: .45 + Math.random() * .6, c: cols[i % cols.length], s: Math.random() * 6.28}));}
+function feed(s, col, cb){
+  if (still){cb(); return;}
+  feeds.push({s, col, cb, t: 0, dur: .5, sx: W / 2 + (Math.random() - .5) * 40, cx: W / 2 + (Math.random() < .5 ? -1 : 1) * W * (.12 + Math.random() * .12)});
+}
+
+function face(X, Y, r, md){
+  if (r < 10) return;
+  const ink = '#3b1712', ex = r * .3, ey = Y - r * .05, es = Math.max(2.2, r * .1);
+  x.save(); x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = Math.max(1.8, r * .05); x.strokeStyle = ink;
+  x.fillStyle = 'rgba(255,92,138,.34)';
+  for (const s of [-1, 1]){x.beginPath(); x.ellipse(X + s * r * .5, Y + r * .17, r * .13, r * .08, 0, 0, 6.29); x.fill();}
+  x.fillStyle = ink;
+  const bl = blinkT < .13 ? .12 : 1;
+  for (const s of [-1, 1]){
+    const ex1 = X + s * ex;
+    if (md === 'sleep' || md === 'proud'){x.beginPath(); x.arc(ex1, ey - es * .35, es * .9, .15 * Math.PI, .85 * Math.PI); x.stroke();}
+    else if (md === 'happy'){x.beginPath(); x.arc(ex1, ey + es * .45, es * .95, 1.15 * Math.PI, 1.85 * Math.PI); x.stroke();}
+    else if (md === 'hurt'){x.beginPath(); x.moveTo(ex1 + s * es * .8, ey - es * .8); x.lineTo(ex1 - s * es * .6, ey); x.lineTo(ex1 + s * es * .8, ey + es * .8); x.stroke();}
+    else if (md === 'dizzy'){x.beginPath(); x.moveTo(ex1 - es * .7, ey - es * .7); x.lineTo(ex1 + es * .7, ey + es * .7); x.moveTo(ex1 + es * .7, ey - es * .7); x.lineTo(ex1 - es * .7, ey + es * .7); x.stroke();}
+    else {
+      const wow = md === 'wow', big = wow ? 1.25 : 1, ox = md === 'think' ? es * .35 : 0, oy = md === 'think' ? -es * .4 : 0, b = wow ? 1 : bl;
+      x.beginPath(); x.ellipse(ex1 + ox, ey + oy, es * .82 * big, es * 1.1 * big * b, 0, 0, 6.29); x.fill();
+      if (b > .5){
+        x.fillStyle = '#fff'; x.beginPath(); x.arc(ex1 + ox - es * .28 * big, ey + oy - es * .4 * big, es * .3 * big, 0, 6.29); x.fill();
+        if (wow){x.beginPath(); x.arc(ex1 + ox + es * .3, ey + oy + es * .38, es * .17, 0, 6.29); x.fill();}
+        x.fillStyle = ink;
+      }
+      if (md === 'worry' || md === 'confused'){x.beginPath(); if (md === 'worry'){x.moveTo(ex1 + s * es * 1.1, ey - es * 1.55); x.lineTo(ex1 - s * es * .9, ey - es * 2.1);} else if (s > 0){x.moveTo(ex1 - es, ey - es * 1.9); x.lineTo(ex1 + es, ey - es * 2.3);} x.stroke();}
+    }
+  }
+  const my = Y + r * .2, mw = r * .16;
+  if (md === 'happy' || md === 'wow'){
+    x.beginPath(); x.arc(X, my - r * .04, mw * (md === 'wow' ? 1.15 : 1), 0, Math.PI); x.closePath(); x.fill();
+    x.save(); x.clip(); x.fillStyle = '#ff7a95'; x.beginPath(); x.ellipse(X, my - r * .04 + mw * .85, mw * .55, mw * .35, 0, 0, 6.29); x.fill(); x.restore();
+  } else if (md === 'hurt'){
+    x.beginPath(); x.moveTo(X - mw, my + r * .04); for (let i = 1; i <= 4; i++) x.lineTo(X - mw + i * mw / 2, my + r * .04 + (i % 2 ? -1 : 1) * r * .035); x.stroke();
+  } else if (md === 'dizzy'){
+    x.beginPath(); x.arc(X, my + r * .14, mw * .8, 1.15 * Math.PI, 1.85 * Math.PI); x.stroke();
+  } else if (md === 'worry' || md === 'think' || md === 'sleep' || md === 'confused'){
+    x.beginPath(); x.ellipse(X + (md === 'think' ? r * .06 : 0), my + r * .03, r * (md === 'sleep' ? .035 : .045), r * (md === 'sleep' ? .045 : .06), 0, 0, 6.29); x.fill();
+  } else {
+    x.beginPath(); x.arc(X, my - r * .07, mw, .2 * Math.PI, .8 * Math.PI); x.stroke();
+  }
+  if (md === 'worry'){
+    const px = X + r * .7, py = Y - r * .28, d = Math.max(4, r * .09);
+    x.fillStyle = '#a8e0ff'; x.beginPath(); x.moveTo(px, py - d * 1.6); x.quadraticCurveTo(px + d * 1.1, py + d * .2, px, py + d); x.quadraticCurveTo(px - d * 1.1, py + d * .2, px, py - d * 1.6); x.fill();
+  }
+  x.restore();
+}
+
+let lastT = 0;
+function draw(ts){
+  const dt = lastT ? Math.min(.05, (ts - lastT) / 1000) : 0; lastT = ts;
+  const g = G(), P = par(g);
+  x.clearRect(0, 0, W, H);
+  if (neb) x.drawImage(neb, 0, 0, W, H);
+  for (const s of bg){x.globalAlpha = .2 + .4 * (.5 + .5 * Math.sin(ts / 900 * s[4] + s[3])); x.fillStyle = '#fff4ec'; x.fillRect(s[0] * W, s[1] * H, s[2], s[2]);}
+  x.globalAlpha = 1;
+  if (!still){
+    nextShoot -= dt;
+    if (nextShoot <= 0){nextShoot = 6 + Math.random() * 8; meteors.push({x: W * (.4 + Math.random() * .7), y: -10, vx: -320 - Math.random() * 160, vy: 200 + Math.random() * 120, t: 0, life: 1.3, len: 70});}
+  }
+  for (const m of meteors){
+    m.t += dt; m.x += m.vx * dt; m.y += m.vy * dt; const sp = Math.hypot(m.vx, m.vy);
+    const gr = x.createLinearGradient(m.x, m.y, m.x - m.vx / sp * m.len, m.y - m.vy / sp * m.len);
+    gr.addColorStop(0, `rgba(255,255,255,${.85 * (1 - m.t / m.life)})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    x.strokeStyle = gr; x.lineWidth = 2; x.beginPath(); x.moveTo(m.x, m.y); x.lineTo(m.x - m.vx / sp * m.len, m.y - m.vy / sp * m.len); x.stroke();
+  }
+  meteors = meteors.filter(m => m.t < m.life);
+
+  const va = val(g.m, g.a), vb = val(g.m, g.b), lastV = vis ? g.chain[vis - 1].v : va;
+  const p = clamp(Math.log(lastV / va) / Math.log(vb / va)), q = vis / P;
+  const base = Math.min(W, H) * .25, target = base * (.32 + .68 * p);
+  dispR += (target - dispR) * Math.min(1, dt * 5 || 1);
+  pulse = Math.max(0, pulse - dt * 2.4); hurt = Math.max(0, hurt - dt * 1.7); flash = Math.max(0, flash - dt * 1.6); quake = Math.max(0, quake - dt * 1.4);
+  moodT = Math.max(0, moodT - dt); blinkT -= dt; if (blinkT < 0) blinkT = 2.4 + Math.random() * 3;
+  const [cx0, cy0] = starXY();
+  let X = cx0 + (quake && !still ? (Math.random() - .5) * 18 * quake : 0) + (hurt && !still ? Math.sin(ts / 18) * 8 * hurt : 0);
+  let Y = cy0 + (quake && !still ? (Math.random() - .5) * 18 * quake : 0);
+  const done = g.phase === 'done', collapsed = done && g.lives <= 0;
+  let rgb = starRGB(q);
+  let r = dispR * (1 + .16 * Math.sin(pulse * Math.PI)) * (1 - .22 * hurt);
+
+  if (charging > 0){
+    charging -= dt; const u = clamp(1 - charging / CHG);
+    r *= 1 + .35 * u * u; X += (Math.random() - .5) * 10 * u; Y += (Math.random() - .5) * 10 * u;
+    rgb = mix(rgb, [235, 246, 255], u * (.6 + .4 * Math.sin(ts / 30)));
+    for (let k = 0; k < 3; k++){const a = Math.random() * 6.28, d = r * (2.4 + Math.random()); fx.push({x: X + Math.cos(a) * d, y: Y + Math.sin(a) * d, vx: -Math.cos(a) * d * 2.2, vy: -Math.sin(a) * d * 2.2, t: 0, life: .45, c: [210, 235, 255], sz: 2});}
+    if (charging <= 0) explode();
+  }
+  if (done && boomBig){
+    boomT += dt; const e = 1 - Math.pow(1 - clamp(boomT / 2.4), 3);
+    for (const b of remnant){
+      const bx = X + Math.cos(b.a + ts / 24000) * b.d * base * 1.7 * e, by = Y + Math.sin(b.a + ts / 24000) * b.d * base * 1.15 * e, br = b.r * base * (.5 + 1 * e);
+      const gr = x.createRadialGradient(bx, by, 0, bx, by, br); gr.addColorStop(0, `rgba(${b.c},${.34 + .06 * Math.sin(ts / 700 + b.s)})`); gr.addColorStop(1, `rgba(${b.c},0)`);
+      x.fillStyle = gr; x.beginPath(); x.arc(bx, by, br, 0, 6.29); x.fill();
+    }
+    for (let k = 0; k < 3; k++){
+      const rr = ((boomT * 60 + k * 70) % (base * 2.6)) + base * .3;
+      x.strokeStyle = `rgba(200,230,255,${Math.max(0, .28 - rr / (base * 9))})`; x.lineWidth = 2; x.beginPath(); x.ellipse(X, Y, rr, rr * .82, 0, 0, 6.29); x.stroke();
+    }
+    x.fillStyle = '#fff4ec';
+    for (const b of remnant){const a = .5 + .5 * Math.sin(ts / 400 + b.s * 3); x.globalAlpha = a * e; sparkle(X + Math.cos(b.s) * base * (.6 + b.d) * e, Y + Math.sin(b.s) * base * (.4 + b.d * .7) * e, 3 + 3 * a);}
+    x.globalAlpha = 1;
+    r = base * .17 * (1 + .05 * Math.sin(ts / 300)); rgb = [215, 236, 255];
+  }
+  if (collapsed){
+    collapseT += dt; const u = clamp(collapseT / .8);
+    r = dispR + (base * .2 - dispR) * u * u; rgb = mix(rgb, [205, 198, 220], u);
+    if (u < 1 && !still){const a = Math.random() * 6.28, d = r * 2.5; fx.push({x: X + Math.cos(a) * d, y: Y + Math.sin(a) * d, vx: -Math.cos(a) * d * 2.5, vy: -Math.sin(a) * d * 2.5, t: 0, life: .4, c: [255, 140, 170], sz: 2});}
+  }
+  for (const w of waves){
+    w.t += dt / 1.1; const e = 1 - Math.pow(1 - clamp(w.t), 3);
+    x.globalAlpha = Math.max(0, 1 - w.t); x.strokeStyle = w.col; x.lineWidth = w.w * (1 - w.t * .6); x.beginPath(); x.arc(w.x, w.y, Math.max(1, e * w.max), 0, 6.29); x.stroke();
+  }
+  waves = waves.filter(w => w.t < 1); x.globalAlpha = 1;
+
+  const col = `rgb(${rgb})`, hot = vis >= P && g.phase === 'play';
+  const glowR = r * (collapsed ? 3.2 : 2.5);
+  const glow = x.createRadialGradient(X, Y, r * .4, X, Y, glowR);
+  glow.addColorStop(0, `rgba(${rgb},${collapsed ? .35 : .55})`); glow.addColorStop(1, `rgba(${rgb},0)`);
+  x.fillStyle = glow; x.beginPath(); x.arc(X, Y, glowR, 0, 6.29); x.fill();
+  if (!collapsed){
+    const tt = still ? 0 : ts;
+    x.beginPath();
+    for (let i = 0; i <= 72; i++){const a = i / 72 * 6.2832, k = 1.1 + .06 * Math.sin(a * 5 + tt / 300) + .045 * Math.sin(a * 9 - tt / 210) + .03 * Math.sin(a * 14 + tt / 130) + (hot ? .05 * Math.sin(a * 7 + tt / 60) : 0); x.lineTo(X + Math.cos(a) * r * k, Y + Math.sin(a) * r * k);}
+    x.closePath(); x.fillStyle = `rgba(${rgb},.38)`; x.fill();
+    x.save(); x.translate(X, Y); x.rotate(tt / 9000);
+    x.strokeStyle = `rgba(${rgb},.24)`; x.lineWidth = 2; x.lineCap = 'round';
+    for (let k = 0; k < 16; k++){const a = k / 16 * 6.283, L = r * (1.4 + .3 * Math.sin(tt / 600 + k * 1.7)); x.beginPath(); x.moveTo(Math.cos(a) * r * 1.15, Math.sin(a) * r * 1.15); x.lineTo(Math.cos(a) * L, Math.sin(a) * L); x.stroke();}
+    x.restore();
+    if (hot && !still && Math.random() < .25){const a = Math.random() * 6.28; fx.push({x: X + Math.cos(a) * r, y: Y + Math.sin(a) * r, vx: Math.cos(a) * 90, vy: Math.sin(a) * 90, t: 0, life: .6, c: [200, 230, 255], sz: 2.5, star: true});}
+  }
+  const core = x.createRadialGradient(X - r * .32, Y - r * .35, r * .05, X, Y, r);
+  core.addColorStop(0, '#fffdf8'); core.addColorStop(.5, col); core.addColorStop(1, `rgb(${rgb.map(c => Math.round(c * .74))})`);
+  x.fillStyle = core; x.globalAlpha = hurt > 0 ? .6 + .4 * Math.abs(Math.sin(ts / 40)) : 1;
+  x.beginPath(); x.arc(X, Y, r, 0, 6.29); x.fill(); x.globalAlpha = 1;
+  x.save(); x.beginPath(); x.arc(X, Y, r, 0, 6.29); x.clip();
+  x.fillStyle = 'rgba(255,255,255,.13)'; x.beginPath(); x.ellipse(X - r * .35, Y - r * .45, r * .38, r * .2, -.5, 0, 6.29); x.fill();
+  x.restore();
+
+  let md = 'idle';
+  if (moodT > 0) md = mood;
+  else if (g.phase === 'ready') md = 'sleep';
+  else if (done) md = collapsed ? 'dizzy' : boomBig || charging > 0 ? 'wow' : 'proud';
+  else if (busy) md = 'think';
+  else if (g.phase === 'play' && g.left <= 8) md = 'worry';
+  else if (hot) md = 'wow';
+  face(X, Y, r, md);
+  if (md === 'sleep'){
+    x.fillStyle = '#e9dcf2'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    for (let k = 0; k < 3; k++){const u = ((ts / 1600) + k / 3) % 1; x.globalAlpha = Math.sin(u * Math.PI) * .9; x.font = `700 ${Math.round(12 + u * 12)}px Fredoka, sans-serif`; x.fillText('z', X + r * .8 + u * 22, Y - r * .7 - u * 40);}
+    x.globalAlpha = 1;
+  }
+  if (md === 'think'){x.fillStyle = '#fff4ec'; for (let k = 0; k < 3; k++){x.globalAlpha = .4 + .6 * Math.max(0, Math.sin(ts / 200 - k * .8)); x.beginPath(); x.arc(X - 14 + k * 14, Y - r * 1.3 - 6, 4, 0, 6.29); x.fill();} x.globalAlpha = 1;}
+
+  if (g.phase === 'play'){
+    const rr = Math.min(Math.min(W, H) / 2 - 12, r * 1.5 + 18), f = clamp(g.left / TL), low = g.left <= 10;
+    x.lineWidth = 6; x.lineCap = 'round';
+    x.strokeStyle = 'rgba(255,244,236,.1)'; x.beginPath(); x.arc(X, Y, rr, 0, 6.29); x.stroke();
+    x.strokeStyle = busy ? 'rgba(201,179,214,.7)' : low ? `rgba(255,92,138,${.7 + .3 * Math.sin(ts / 90)})` : 'rgba(255,207,74,.95)';
+    x.beginPath(); x.arc(X, Y, rr, -Math.PI / 2, -Math.PI / 2 + 6.2832 * f); x.stroke();
+    const ea = -Math.PI / 2 + 6.2832 * f; x.fillStyle = x.strokeStyle; x.beginPath(); x.arc(X + Math.cos(ea) * rr, Y + Math.sin(ea) * rr, 5, 0, 6.29); x.fill();
+  }
+  for (const f of fx){
+    f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= .965; f.vy *= .965;
+    x.globalAlpha = Math.max(0, 1 - f.t / f.life); x.fillStyle = `rgb(${f.c})`;
+    if (f.star) sparkle(f.x, f.y, f.sz * 1.4); else x.fillRect(f.x - f.sz / 2, f.y - f.sz / 2, f.sz, f.sz);
+  }
+  fx = fx.filter(f => f.t < f.life); x.globalAlpha = 1;
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  for (const fd of feeds){
+    fd.t += dt; const u = clamp(fd.t / fd.dur), e = u * u * (3 - 2 * u), sy = H - 28;
+    const px = (1 - e) * (1 - e) * fd.sx + 2 * (1 - e) * e * fd.cx + e * e * X, py = (1 - e) * (1 - e) * sy + 2 * (1 - e) * e * (H * .62) + e * e * Y;
+    x.font = `700 ${Math.round(22 - 10 * e)}px Fredoka, sans-serif`; x.globalAlpha = 1 - e * .5;
+    x.shadowColor = fd.col; x.shadowBlur = 14; x.fillStyle = fd.col; x.fillText(fd.s, px, py); x.shadowBlur = 0;
+    if (u >= 1){fd.done = true; fd.cb();}
+  }
+  feeds = feeds.filter(fd => !fd.done); x.globalAlpha = 1;
+  const ringR = Math.min(Math.min(W, H) / 2 - 12, r * 1.5 + 18);
+  for (const t of tags){
+    t.t += dt; const u = t.t / 1.5;
+    x.globalAlpha = Math.max(0, 1 - u * u); x.font = `700 ${t.big ? 28 : 22}px Fredoka, sans-serif`; x.fillStyle = t.c;
+    x.shadowColor = t.c; x.shadowBlur = t.big ? 16 : 8;
+    x.fillText(t.s, Math.min(W - 52, X + ringR * .8 + 54), Math.max(24, Y - ringR * .55 - t.t * 30)); x.shadowBlur = 0;
+  }
+  tags = tags.filter(t => t.t < 1.5); x.globalAlpha = 1;
+  if (flash > 0){x.fillStyle = `rgba(${flashCol},${flash * .75})`; x.fillRect(0, 0, W, H);}
+  requestAnimationFrame(draw);
+}
+
+/* UI */
+const say = (t, c) => {const s = $('#say'); s.textContent = t; s.className = c || '';};
+const shakeIn = () => {const i = $('#guess'); i.classList.remove('shake'); void i.offsetWidth; i.classList.add('shake');};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const ratio = r => r < 2 ? r.toFixed(2) : r < 10 ? r.toFixed(1) : Math.round(r).toLocaleString();
+const pop = (el, c = 'go') => {el.classList.remove(c); void el.offsetWidth; el.classList.add(c);};
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const playing = () => G().phase === 'play' || G().phase === 'count' || charging > 0 || revealHold;
+let banQ = [], banOn = false;
+let banTimer = 0;
+function banner(title, sub, col, big, now){
+  const b = {title, sub, col, big, ts: Date.now()};
+  if (now){banQ = [b]; clearTimeout(banTimer); nextBan(); return;}
+  banQ.push(b); if (!banOn) nextBan();
+}
+function nextBan(){
+  let b; do b = banQ.shift(); while (b && Date.now() - b.ts > 1300);
+  if (!b){banOn = false; return;} banOn = true;
+  const el = $('#banner'); el.style.setProperty('--c', b.col);
+  el.querySelector('b').textContent = b.title; const sp = el.querySelector('span'); sp.textContent = b.sub || ''; sp.hidden = !b.sub;
+  el.className = ''; void el.offsetWidth; el.className = 'go' + (b.big ? ' huge' : '');
+  banTimer = setTimeout(nextBan, b.big ? 1500 : 1100);
+}
+function lifeAnim(kind, idx){const i = $('#lives').children[idx]; if (!i) return; i.classList.remove('lose', 'gain'); void i.offsetWidth; i.classList.add(kind);}
+
+function renderTop(){
+  $('#tab-daily').setAttribute('aria-pressed', state.mode === 'daily');
+  $('#tab-endless').setAttribute('aria-pressed', state.mode === 'endless');
+  const lock = playing(); $('#tab-daily').disabled = lock; $('#tab-endless').disabled = lock;
+  $('#stat').innerHTML = state.mode === 'daily' ? (state.streak.n ? `Streak <strong>${state.streak.n}</strong>` : '') : `Supernovas <strong>${state.endless.novas}</strong>`;
+  $('#snd').setAttribute('aria-pressed', SND.on);
+}
+let chainShown = -1;
+function renderPlay(){
+  const g = G(), c = cur(g), on = g.phase === 'play', me = M(g), P = par(g), rev = g.seen || on || g.phase === 'done';
+  const sn = state.endless.played + (g.phase === 'done' ? 0 : 1);
+  const label = state.mode === 'daily' ? `Daily #${dayNo}` : `Endless · star ${sn}`;
+  const tag = `${label} · ${me.title}` + (g.th ? ` · ${THEMES[g.th]}` : '');
+  $('#quest').innerHTML = rev ? `From <b>${esc(the(g.a))}</b> to <b>${esc(the(g.b))}</b><small>${esc(tag)} · ${P} steps makes a supernova</small>` : `From <b class="q">???</b> to <b class="q">???</b><small>${esc(tag)} · revealed when the countdown ends</small>`;
+  $('#intro').hidden = g.phase !== 'ready';
+  $('#introK').textContent = label;
+  $('#introM').textContent = me.title; $('#introT').hidden = !g.th; $('#introT').textContent = THEMES[g.th] || '';
+  $('#introW').innerHTML = rev ? `From <b>${esc(the(g.a))}</b> to <b>${esc(the(g.b))}</b>` : 'From <b class="q">???</b> to <b class="q">???</b>';
+  $('#introEg').textContent = `Each answer must be ${me.word} than the last${g.th ? ` and ${RULE[g.th]}` : ''}. 30 seconds per answer. ${P} steps makes a supernova.`;
+  $('#introEg2').textContent = rev ? 'Your clock picks up where it stopped.' : 'The start and finish appear when the 5-second countdown ends.';
+  $('#start').textContent = g.chain.length || g.seen ? 'Resume' : 'Start';
+  $('#steps').textContent = Math.min(vis, g.chain.length);
+  $('#stepsL').textContent = `of ${P} steps`;
+  $('#time').textContent = on ? Math.ceil(g.left) : g.phase === 'done' ? '0' : TL;
+  $('#time').classList.toggle('low', on && g.left <= 10);
+  [...$('#lives').children].forEach((i, k) => i.classList.toggle('out', k >= g.lives));
+  renderCls();
+  $('#guess').disabled = !on || busy; $('#add').disabled = !on || busy; $('#ignite').disabled = !on || busy;
+  $('#guess').placeholder = on ? `${cap(me.more)} ${the(c.n)}…` : g.phase === 'done' ? 'Star finished' : 'Press start to begin';
+  const nova = on && g.chain.length >= P; $('#ignite').classList.toggle('ready', nova); $('#ignite').textContent = nova ? 'Go supernova!' : 'Ignite';
+  $('#hint').textContent = nova ? 'Supernova ready! Ignite now, or keep going for a longer chain. Running out of lives still collapses your star.' : 'Out of ideas? Ignite to lock in your star. If the 30 seconds run out, it ignites on its own.';
+  const A = Math.log(val(g.m, g.a)), Z = Math.log(val(g.m, g.b)), pos = v => clamp((Math.log(v) - A) / (Z - A)) * 100;
+  $('#cov').style.width = (100 - (rev ? pos(c.v) : 0)) + '%';
+  const gs = grades(g);
+  $('#dots').innerHTML = rev ? g.chain.map((it, i) => `<i class="dot${i === g.chain.length - 1 ? ' cur' : ''}" style="left:${pos(it.v)}%;--c:${GR[gs[i]].c}"></i>`).join('') : '';
+  $('#endA').innerHTML = rev ? `${esc(cap(g.a))}<small>${esc(me.fmt(val(g.m, g.a)))}</small>` : 'Start ???';
+  $('#endZ').innerHTML = rev ? `${esc(cap(g.b))}<small>${esc(me.fmt(val(g.m, g.b)))}</small>` : 'Finish ???';
+  if (!rev){$('#chain').innerHTML = ''; chainShown = -1; return;}
+  const fresh1 = chainShown >= 0 && g.chain.length > chainShown; chainShown = g.chain.length;
+  $('#chain').innerHTML = chainHTML(g, gs, fresh1);
+}
+function chainHTML(g, gs, fresh1, list){
+  const me = M(g), items = list || g.chain;
+  let prev = val(g.m, g.a);
+  return `<li><span class="it end">${esc(cap(g.a))}</span></li>` + items.map((it, i) => {
+    const rt = it.v / prev, gr = gs ? gs[i] : gradeOf(rt); prev = it.v;
+    return `<li><span class="x" style="--c:${GR[gr].c}">×${ratio(rt)}</span><span class="it${fresh1 && i === items.length - 1 ? ' new' : ''}" style="--c:${GR[gr].c}"><i></i>${esc(it.n)}<small>${esc(me.fmt(it.v))}</small></span></li>`;
+  }).join('') + `<li><span class="x">…</span><span class="it end">${esc(cap(g.b))}</span></li>`;
+}
+function renderCls(){
+  const g = G(), el = $('#cls'), P = par(g), n = Math.min(vis, g.chain.length), k = classAt(n, P);
+  if (g.phase === 'done' || g.phase === 'ready' || charging > 0){el.hidden = true; return;}
+  el.hidden = false; el.style.setProperty('--c', CLASSES[k][1]);
+  const need = k < 4 ? Math.ceil(P * THR[k + 1]) - n : 0;
+  el.innerHTML = `<i></i>${CLASSES[k][0] === 'Supernova' ? 'Unstable star' : CLASSES[k][0]}<span>${k < 4 ? `· ${CLASSES[k + 1][0]} in ${need} step${need === 1 ? '' : 's'}` : '· ready to go supernova'}</span>`;
+}
+function renderResults(){
+  const g = G(), el = $('#results');
+  if (g.phase !== 'done' || revealHold){el.hidden = true; return;}
+  const first = el.hidden; el.hidden = false; if (first) pop(el);
+  const k = classOf(g), n = g.chain.length, P = par(g), me = M(g), gs = grades(g), dead = g.lives <= 0;
+  const rc = dead ? '#c9b3d6' : CLASSES[k][1]; el.style.setProperty('--rc', rc);
+  $('#rK').textContent = (state.mode === 'daily' ? `Daily #${dayNo}` : `Endless · star ${state.endless.played}`) + ` · ${me.title}` + (g.th ? ` · ${THEMES[g.th]}` : '');
+  $('#rTitle').textContent = dead ? 'Collapsed!' : k === 4 ? 'Supernova!' : CLASSES[k][0];
+  const pf = gs.filter(v => v === 4).length;
+  const bits = [`${n} ${me.word} step${n === 1 ? '' : 's'} from ${the(g.a)} to ${the(g.b)}`];
+  if (dead) bits.push('your star ran out of lives');
+  else if (k < 4) bits.push(`${P - n} more would have gone supernova`);
+  else bits.push('your star exploded');
+  if (pf) bits.push(`${pf} perfect fit${pf === 1 ? '' : 's'}`);
+  if (g.timedOut && !dead) bits.push('the clock ran out');
+  $('#rSub').textContent = bits.join(' · ');
+  $('#classes').innerHTML = CLASSES.map(([nm, c], i) => `<div class="${i === k && !dead ? 'on' : i <= k ? 'past' : ''}" style="--c:${c}"><i></i>${nm}<b>${Math.ceil(P * THR[i])}+ steps</b></div>`).join('');
+  $('#rChain').innerHTML = chainHTML(g, gs, false);
+  const cnt = [0, 0, 0, 0, 0]; gs.forEach(v => cnt[v]++);
+  $('#mix').innerHTML = n ? [4, 3, 2, 1, 0].filter(i => cnt[i]).map(i => `<i style="--c:${GR[i].c};flex:${cnt[i]}"></i>`).join('') : '';
+  $('#mixL').innerHTML = [4, 3, 2, 1, 0].filter(i => cnt[i]).map(i => `<span style="--c:${GR[i].c}"><i></i>${cnt[i]} ${GR[i].n.toLowerCase()}${cnt[i] === 1 ? '' : 's'}</span>`).join('') || '<span>No steps this time</span>';
+  const rt = route(g);
+  $('#routeH').textContent = n >= P ? 'Another way to go supernova' : 'One way to go supernova';
+  $('#route').innerHTML = chainHTML(g, null, false, rt);
+  const gal = state.gal, novas = gal.filter(s => s.c === 4).length, best = gal.reduce((b, s) => Math.max(b, s.n), 0);
+  $('#galDots').innerHTML = gal.slice(-90).map(s => `<i class="${s.c === 4 ? 'nova' : s.c < 0 ? 'dead' : ''}" style="--c:${s.c < 0 ? '#6b5a7d' : CLASSES[s.c][1]}" title="${s.c < 0 ? 'Collapsed' : CLASSES[s.c][0]}"></i>`).join('');
+  $('#galTxt').innerHTML = `<b>${gal.length}</b> star${gal.length === 1 ? '' : 's'} · <b>${novas}</b> supernova${novas === 1 ? '' : 's'} · longest chain <b>${best}</b> steps`;
+  $('#next').textContent = state.mode === 'daily' ? 'Play endless' : 'Next star';
+  $('#shareTxt').hidden = true; $('#copy').textContent = 'Share result';
+}
+function renderAll(){renderTop(); renderPlay(); renderResults();}
+function legends(){
+  $('#legend').innerHTML = [4, 3, 2, 1, 0].map(i => `<span style="--c:${GR[i].c}">${GR[i].n}</span>`).join('');
+  $('#grades').innerHTML = [4, 3, 2, 1, 0].map(i => `<div style="--c:${GR[i].c}"><b>${GR[i].n}</b>${GR[i].d}</div>`).join('');
+}
+
+/* game */
+let tickId = 0, lastTickT = 0, ticked = -1, cdRun = 0;
+async function startRound(){
+  const g = G(); if (g.phase !== 'ready') return;
+  actx();
+  if (sampler && !aiOff && !warmed){
+    $('#start').textContent = 'Connecting the judge…'; $('#start').disabled = true;
+    try{await Promise.race([ask('Reply with JSON only: {"ok": true}'), new Promise((_, rej) => setTimeout(() => rej({code: 'timeout'}), 15000))]); warmed = true; try{localStorage.setItem('sn-ai', '1');}catch(e){}}
+    catch(e){if (e && e.code === 'not_granted') aiOff = true;}
+    $('#start').disabled = false;
+  }
+  if (G() !== g || g.phase !== 'ready') return;
+  const id = ++cdRun; g.phase = 'count'; mood = 'happy'; moodT = .6; renderAll();
+  const cd = $('#cd'), b = cd.querySelector('b'), sp = cd.querySelector('span');
+  cd.className = 'on'; sp.textContent = g.seen ? 'Get ready…' : 'The start and finish appear on GO';
+  for (let i = 5; i > 0; i--){
+    if (id !== cdRun || G() !== g) return;
+    b.textContent = i; pop(b); sfx('cd'); await wait(1000);
+  }
+  if (id !== cdRun || G() !== g) return;
+  b.textContent = 'GO!'; pop(b); cd.className = 'on gone'; sp.textContent = '';
+  setTimeout(() => {if (cdRun === id) cd.className = '';}, 700);
+  sfx('start');
+  const reveal = !g.seen;
+  g.phase = 'play'; g.seen = true; g.dl = Date.now() + (g.left > 0 ? g.left : TL) * 1000; save();
+  window.track?.('game_start', {game: 'supernova', mode: state.mode, measure: g.m, theme: g.th || 'none'});
+  const [X, Y] = starXY(); pulse = 1; mood = 'happy'; moodT = .8;
+  wave(X, Y, '#ffcf4a', Math.max(W, H) * .6, 4); burst(40, X, Y, [255, 207, 74], 240, true);
+  renderAll(); if (reveal){pop($('#quest'));}
+  say(`Go! Name something ${M(g).more} ${the(cur(g).n)}.`, 'wait');
+  focusIn(); $('#f').scrollIntoView({block: 'nearest', behavior: still ? 'auto' : 'smooth'});
+  ticked = -1; lastTickT = Date.now(); tick();
+}
+function tick(){
+  clearTimeout(tickId);
+  const g = G(); if (g.phase !== 'play') return;
+  const t = Date.now();
+  if (busy) g.dl += t - lastTickT;
+  lastTickT = t;
+  g.left = Math.max(0, (g.dl - t) / 1000);
+  const s = Math.ceil(g.left);
+  $('#time').textContent = s; $('#time').classList.toggle('low', g.left <= 10);
+  if (s <= 5 && s > 0 && s !== ticked && !busy){ticked = s; sfx('tick');}
+  if (g.left <= 0){g.timedOut = true; say("Time's up! Your star ignites.", 'gold'); finish(); return;}
+  tickId = setTimeout(tick, 100);
+}
+function nope(msg, md, snd){shakeIn(); sfx(snd || 'no'); say(msg, 'no'); mood = md || 'confused'; moodT = .9; focusIn();}
+async function submit(raw){
+  const g = G(); if (g.phase !== 'play' || busy) return;
+  const text = norm(raw); if (!text) return;
+  actx();
+  if (BAD.test(text)){nope("Let's keep this universe PG."); return;}
+  const me = M(g);
+  let hit = lookup(g.m, text);
+  const used = new Set([keyOf(g.a), keyOf(g.b), ...g.chain.map(c => c.k)]);
+  const hk = hit ? hit.k : keyOf(text);
+  if (hk === keyOf(g.b)){nope(`That's the finish line! Name something just ${me.less} ${the(g.b)}.`, 'confused', 'same'); return;}
+  if (hk === keyOf(g.a)){nope("That's where you started. Keep going!", 'confused', 'same'); return;}
+  if (used.has(hk)){nope('Already in your chain.', 'confused', 'same'); return;}
+  let fits = true;
+  if (hit && g.th) fits = hit.ai ? hit.fits[g.th] : hit.t.includes(g.th);
+  if (!hit || (hit.ai && g.th && fits === undefined)){
+    if (!sampler || aiOff){nope(`"${text}" isn't in our star catalog yet. Try another.`); return;}
+    busy = true; renderPlay(); say(`Checking ${text}… (clock paused)`, 'wait'); sfx('think');
+    const e = await estimate(g, text);
+    busy = false; lastTickT = Date.now(); save();
+    if (G() !== g || g.phase !== 'play'){renderPlay(); return;}
+    renderPlay();
+    if (!e){nope(`Couldn't check "${text}". Try another.`); return;}
+    if (!e.v){nope(`"${text}" isn't something we can measure that way.`); return;}
+    const k = keyOf(text), L = learned[g.m] = learned[g.m] || {};
+    L[k] = [e.v, text, Object.assign((L[k] && L[k][2]) || {}, g.th ? {[g.th]: e.fits} : {})];
+    try{localStorage.setItem('sn-learned2', JSON.stringify(learned));}catch(err){}
+    hit = {k, v: e.v, n: text, ai: true}; fits = e.fits;
+  }
+  const c = cur(g), T = val(g.m, g.b), name = hit.n;
+  if (g.th && !fits){nope(`${cap(the(name))} isn't ${NOUN[g.th]}. Today is ${THEMES[g.th].toLowerCase()}.`); return;}
+  if (hit.v >= T / SAME){strike(g, hit.v >= T * SAME ? `Too far! ${cap(the(name))} (${me.fmt(hit.v)}) is ${me.more} ${the(g.b)}.` : `${cap(the(name))} is ${me.same} ${the(g.b)}. Stay under the finish.`); return;}
+  if (hit.v < c.v * SAME){
+    if (hit.v >= c.v / SAME){nope(`${cap(the(name))} (${me.fmt(hit.v)}) is ${me.same} ${the(c.n)}. Go a little further.`, 'confused', 'same'); return;}
+    strike(g, `${cap(the(name))} (${me.fmt(hit.v)}) is ${me.less} ${the(c.n)} (${me.fmt(c.v)}).`); return;
+  }
+  const rt = hit.v / c.v, gr = gradeOf(rt), P = par(g), k0 = classOf(g);
+  let healed = false;
+  if (gr === 4 && g.lives < LIVES){g.lives++; g.heals = (g.heals || 0) + 1; healed = true;}
+  g.chain.push({k: hit.k, n: name, v: hit.v, ai: !!hit.ai}); g.log.push('s');
+  g.dl = Date.now() + TL * 1000; g.left = TL; ticked = -1; save();
+  const k1 = classOf(g), idx = g.chain.length;
+  renderPlay();
+  if (healed) $('#lives').children[g.lives - 1].classList.add('out');
+  const msg = `${cap(name)} · about ${me.fmt(hit.v)} · ×${ratio(rt)} ${me.word}`;
+  say(gr >= 3 ? `${GR[gr].n}! ${msg}${healed ? ' · +1 life' : ''}` : msg, gr === 4 ? 'blue' : gr === 3 ? 'gold' : 'ok');
+  sfx('feed');
+  feed(name, GR[gr].c, () => arrive(g, idx, gr, rt, k0, k1, healed, P));
+  focusIn();
+}
+function arrive(g, idx, gr, rt, k0, k1, healed, P){
+  if (G() !== g) return;
+  vis = Math.max(vis, idx);
+  const [X, Y] = starXY(), rgb = starRGB(vis / P);
+  pulse = 1; sfx('step', {k: idx, gr});
+  burst([16, 22, 32, 50, 80][gr], X, Y, gr >= 3 ? hexRGB(GR[gr].c) : rgb, 150 + gr * 55, gr >= 3);
+  wave(X, Y, GR[gr].c, dispR * (2.2 + gr * .6), 2 + gr);
+  if (gr === 4){flash = .45; flashCol = '124,200,255'; quake = .35; setTimeout(() => wave(X, Y, '#ffffff', dispR * 4.5, 3), 140);}
+  else if (gr === 3){flash = .18; flashCol = '255,243,220';}
+  mood = gr >= 3 ? 'wow' : 'happy'; moodT = .9;
+  tags = [{s: `×${ratio(rt)}`, t: 0, c: GR[gr].c, big: gr >= 3}];
+  const st = $('#steps'); st.textContent = vis; pop(st, 'bump');
+  if (gr >= 3) banner(GR[gr].n + '!', healed ? '+1 life back' : gr === 4 ? 'The hottest step there is' : 'Small steps fit more in', GR[gr].c, gr === 4);
+  if (healed) setTimeout(() => {if (G() !== g) return; const i = $('#lives').children[g.lives - 1]; if (i){i.classList.remove('out'); lifeAnim('gain', g.lives - 1);} sfx('heal');}, 380);
+  if (k1 > k0){
+    setTimeout(() => {
+      if (G() !== g || g.phase !== 'play') return;
+      const c = CLASSES[k1][1];
+      wave(X, Y, c, Math.max(W, H) * .7, 5);
+      if (k1 === 4){sfx('ready'); banner('Supernova ready!', 'Ignite now, or keep growing', c, true);}
+      else {sfx('up'); banner(CLASSES[k1][0] + '!', 'Your star evolved', c, false);}
+      pop($('#cls'));
+    }, gr >= 3 ? 650 : 250);
+  }
+  renderCls();
+}
+function strike(g, msg){
+  g.lives--; g.log.push('x'); save();
+  const [X, Y] = starXY();
+  hurt = 1; quake = .5; mood = 'hurt'; moodT = 1.1;
+  shakeIn(); sfx('strike'); burst(26, X, Y, [255, 92, 138], 190);
+  lifeAnim('lose', g.lives);
+  if (g.lives <= 0){say(msg + ' Your star collapsed.', 'no'); finish(); return;}
+  renderPlay(); say(`${msg} ${g.lives} ${g.lives === 1 ? 'life' : 'lives'} left.`, 'no'); focusIn();
+}
+function finish(){
+  const g = G(); if (g.phase !== 'play') return;
+  g.phase = 'done'; clearTimeout(tickId); vis = g.chain.length; feeds = []; banQ = [];
+  const stg = $('.stage').getBoundingClientRect(); if (stg.top < 0 || stg.bottom > innerHeight) $('.stage').scrollIntoView({behavior: still ? 'auto' : 'smooth', block: 'center'});
+  const k = classOf(g), big = k === 4 && g.lives > 0, [X, Y] = starXY();
+  if (state.mode === 'daily'){const s = state.streak; s.n = s.last === dayNo - 1 ? s.n + 1 : s.last === dayNo ? s.n : 1; s.last = dayNo;}
+  else {const e = state.endless; e.played++; if (big) e.novas++; e.best = Math.max(e.best || 0, g.chain.length);}
+  state.gal.push({c: g.lives <= 0 ? -1 : k, n: g.chain.length, d: dk, e: state.mode === 'endless' ? 1 : 0}); if (state.gal.length > 400) state.gal.shift();
+  save();
+  window.track?.('game_end', {game: 'supernova', mode: state.mode, measure: g.m, steps: g.chain.length, target: par(g), result: g.lives <= 0 ? 'Collapsed' : CLASSES[k][0], supernova: big ? 1 : 0, timed_out: g.timedOut ? 1 : 0});
+  if (big){
+    boomBig = false; revealHold = true; charging = still ? .05 : CHG; sfx('charge'); mood = 'wow'; moodT = 0;
+    say('Your star is going supernova…', 'blue');
+  } else if (g.lives <= 0){
+    collapseT = 0; sfx('collapse'); revealHold = true; mood = 'hurt'; moodT = 1; banner('Collapsed!', 'Out of lives', '#ff5c8a', false, true);
+    setTimeout(() => {revealHold = false; renderAll(); scrollRes();}, 1500);
+  } else {
+    sfx('ignite', k); pulse = 1; wave(X, Y, CLASSES[k][1], Math.max(W, H) * .6, 4); burst(70, X, Y, hexRGB(CLASSES[k][1]), 260, true);
+    mood = 'happy'; moodT = 1;
+    banner(CLASSES[k][0] + '!', `${g.chain.length} step${g.chain.length === 1 ? '' : 's'}`, CLASSES[k][1], false, true);
+    setTimeout(scrollRes, 1100);
+  }
+  renderAll();
+}
+function explode(){
+  const [X, Y] = starXY();
+  boomBig = true; boomT = 0; remnant = mkRemnant(); flash = 1; flashCol = '255,255,255'; quake = 1.1;
+  wave(X, Y, '#ffffff', Math.max(W, H), 7);
+  setTimeout(() => wave(X, Y, '#9fd8ff', Math.max(W, H) * .9, 5), 160);
+  setTimeout(() => wave(X, Y, '#ff5c8a', Math.max(W, H) * .8, 4), 320);
+  burst(240, X, Y, [210, 235, 255], 560, true); burst(150, X, Y, [255, 92, 138], 420); burst(110, X, Y, [255, 207, 74], 330, true);
+  sfx('nova'); mood = 'wow'; moodT = 2.5;
+  banner('SUPERNOVA!', `${G().chain.length} steps`, '#9fd8ff', true, true);
+  say('Supernova!', 'blue');
+  setTimeout(() => {revealHold = false; renderAll(); scrollRes();}, 1400);
+}
+const scrollRes = () => {const r = $('#results'); if (!r.hidden) r.scrollIntoView({behavior: still ? 'auto' : 'smooth', block: 'nearest'});};
+const focusIn = () => {const i = $('#guess'); if (!i.disabled) i.focus({preventScroll: true});};
+function shareText(){
+  const g = G(), k = classOf(g), P = par(g), me = M(g), gs = grades(g);
+  const head = (state.mode === 'daily' ? `Supernova #${dayNo}` : 'Supernova') + ` · ${me.title}${g.th ? ' · ' + THEMES[g.th] : ''}`;
+  const line = g.lives <= 0 ? `💥 Collapsed after ${g.chain.length} steps` : k === 4 ? `🌟 I went supernova! ${g.chain.length} steps` : `⭐ ${CLASSES[k][0]} · ${g.chain.length}/${P} steps`;
+  let s = 0; const row = g.log.map(e => e === 'x' ? '💥' : GR[gs[s++]] ? GR[gs[s - 1]].sq : '').join('');
+  return [head, `${cap(g.a)} → ${g.b}`, line, row].filter(Boolean).join('\n');
+}
+
+/* events */
+$('#f').addEventListener('submit', e => {e.preventDefault(); const i = $('#guess'), v = i.value; i.value = ''; submit(v);});
+$('#start').addEventListener('click', startRound);
+$('#ignite').addEventListener('click', () => {if (G().phase === 'play' && !busy){say('Ignited!', 'gold'); finish();}});
+$('#tab-daily').addEventListener('click', () => mode('daily'));
+$('#tab-endless').addEventListener('click', () => mode('endless'));
+$('#snd').addEventListener('click', () => {SND.on = !SND.on; try{localStorage.setItem('sn-sound', SND.on ? '1' : '0');}catch(e){} renderTop(); if (SND.on) sfx('cd');});
+function resetFx(){
+  const g = G(); vis = g.chain.length; fx = []; tags = []; waves = []; feeds = []; dispR = 0; charging = 0; revealHold = false; chainShown = -1;
+  boomBig = g.phase === 'done' && classOf(g) === 4 && g.lives > 0; boomT = 9; remnant = boomBig ? mkRemnant() : []; collapseT = 9;
+}
+function mode(m){if (busy || playing()) return; state.mode = m; resetFx(); save(); say(''); renderAll();}
+$('#next').addEventListener('click', () => {
+  if (state.mode === 'daily'){mode('endless'); if (G().phase === 'done') newStar(); return;}
+  newStar();
+});
+function newStar(){const e = state.endless; Object.assign(e, mk(randStar())); resetFx(); save(); say(''); renderAll(); window.scrollTo({top: 0, behavior: still ? 'auto' : 'smooth'});}
+$('#copy').addEventListener('click', async e => {
+  const btn = e.currentTarget, txt = shareText();
+  window.track?.('share', {game: 'supernova', mode: state.mode});
+  try{await navigator.clipboard.writeText(txt); btn.textContent = 'Copied!';}
+  catch(err){const t = $('#shareTxt'); t.hidden = false; t.value = txt; t.select(); btn.textContent = 'Copy the text below';}
+});
+document.addEventListener('keydown', e => {if (e.key === 'Enter' && G().phase === 'ready' && document.activeElement === document.body){e.preventDefault(); startRound();}});
+const skyObs = new ResizeObserver(sizeCanvas); skyObs.observe(cv);
+
+function upgrade(g){
+  if (!g.m){g.m = 'size'; g.th = '';}
+  g.chain = (g.chain || []).map(c => ({k: c.k, n: c.n, v: c.v != null ? c.v : c.m, ai: c.ai}));
+  for (const f of ['a', 'b']){const it = CAT[g.m] && CAT[g.m].map.get(keyOf(g[f])); if (it) g[f] = it.n;}
+  if (!g.log) g.log = [];
+  if (g.seen === undefined) g.seen = g.chain.length > 0 || g.phase === 'done';
+  if (g.phase === 'count') g.phase = 'ready';
+  if (g.phase === 'play' && !g.dl){g.phase = 'ready'; g.seen = true;}
+  if (!(g.left > 0)) g.left = TL;
+  return g;
+}
+function boot(saved){
+  let s = saved && saved.daily ? saved : null;
+  if (!s){try{s = JSON.parse(localStorage.getItem('sn-v1'));}catch(e){s = null;}}
+  if (!s || !s.daily || !s.endless) s = fresh();
+  if (s.daily.dk !== dk) s.daily = {dk, ...mk(DAILY[(dayNo - 1) % DAILY.length])};
+  upgrade(s.daily); upgrade(s.endless);
+  try{val(s.endless.m, s.endless.a); val(s.endless.m, s.endless.b);}catch(e){Object.assign(s.endless, mk(randStar()));}
+  if (!s.streak) s.streak = {n: 0, last: 0};
+  if (!s.gal){
+    s.gal = [];
+    for (const g of [s.daily, s.endless]) if (g.phase === 'done'){try{s.gal.push({c: g.lives <= 0 ? -1 : classAt(g.chain.length, par(g)), n: g.chain.length, d: dk, e: g === s.endless ? 1 : 0});}catch(e){}}
+  }
+  s.endless.best = Math.max(s.endless.best || 0, ...s.gal.filter(x => x.e).map(x => x.n), 0);
+  const other = s.mode === 'daily' ? s.endless : s.daily;
+  if (other.phase === 'play'){other.phase = 'ready'; other.seen = true;}
+  s.v = 3; state = s;
+  resetFx(); legends();
+  sizeCanvas(); renderAll(); requestAnimationFrame(draw);
+  if (G().phase === 'play'){lastTickT = Date.now(); say('Welcome back. Your clock kept running.', 'wait'); tick(); focusIn();}
+  if (window.claude && claude.use) claude.use('sample').then(sm => {sampler = sm; if (!sm) $('#aiNote').textContent += ' Things outside our catalog can only be checked when Claude is available.';}).catch(() => {});
+}
+window.claude?.hot?.snapshot?.(() => state);
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
